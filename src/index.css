@@ -1,6 +1,5 @@
 @tailwind base;
 @tailwind components;
-@tailwind utilities;
 
 /* The one handwriting face, self-hosted (latin subset, which covers every character the page
    renders) and preloaded from `index.html`. Its OFL licence ships beside it in `public/fonts/`. */
@@ -13,8 +12,8 @@
 }
 
 :root {
-  /* Color tokens stored as space-separated RGB channels (hex in comments) and consumed via
-     `rgb(var(--token) / <alpha-value>)` in tailwind.config.js, so opacity modifiers resolve.
+  /* Color tokens stored as space-separated RGB channels (hex in comments), so any of them takes an
+     alpha as `rgb(var(--token) / a)`; tailwind.config.js maps the two the base styles `@apply`.
      Warm graph-paper palette — a single light theme, no dark mode. */
   --paper: 251 250 246; /* #FBFAF6  the notebook page — fills the whole viewport */
   --ink: 38 36 31; /* #26241F  all strokes + primary text */
@@ -29,20 +28,17 @@
     @apply bg-paper;
     /* The site never scrolls sideways; the tall track is vertical only. */
     overflow-x: clip;
-    -webkit-tap-highlight-color: transparent;
     color-scheme: light;
   }
 
   body {
     @apply text-ink font-hand antialiased;
-    margin: 0;
   }
 
   a {
     /* Anchors its hand-drawn underline (`.scribble`). */
     position: relative;
     color: rgb(var(--link));
-    text-decoration: none;
     /* Links never wrap mid-word inside a wrapping caption. */
     white-space: nowrap;
   }
@@ -111,8 +107,8 @@
      arrow may move: the wrapper's `transform` centres the hint and its `opacity` is engine-written,
      and a CSS animation on either would outrank both. */
   .hint-arrow {
-    /* Ink weight matched to the doodle's, in px, set per frame by the engine. */
-    stroke-width: var(--hint-stroke, 2.6px);
+    /* Ink weight matched to the doodle's, in px, set by the engine on every repaint. */
+    stroke-width: var(--hint-stroke);
     animation: hint-nudge 1.1s ease-in-out infinite alternate;
   }
 
@@ -125,28 +121,23 @@
     }
   }
 
-  /* Caption band. Base layout only; the engine sets `top`/`left`/`width`/`clip-path` per frame
-     (drawing-band-relative on portrait/desktop, a right column in phone landscape). Starts
-     fully clipped so nothing flashes before the first paint. */
+  /* Caption band. Base layout only; the engine sets `top`/`left`/`width`/`transform`/`clip-path`
+     on every repaint (drawing-band-relative on portrait/desktop, a right column in phone
+     landscape). Starts fully clipped so nothing flashes before the first paint. */
   [data-ann] {
     position: absolute;
-    top: 60vh;
     left: 50%;
     transform: translateX(-50%);
     width: min(94vw, 900px);
     display: flex;
     justify-content: center;
-    align-items: baseline;
-    gap: clamp(10px, 2vw, 20px);
-    flex-wrap: wrap;
     text-align: center;
-    /* Height-aware type scale. `2.2vw` alone keys off width only, so rotating a phone inflated
-       captions from 15px to ~18.6px on the same physical screen; the `3.5vh` term holds every
-       phone — either orientation — at the 15px floor, while desktops and ultrawides reach the 24px
-       cap (both terms clear it there). */
+    /* Height-aware type scale. `2.2vw` alone keys off width only, so rotating a phone would
+       inflate captions from 15px to ~18.6px on the same physical screen; the `3.5vh` term holds
+       every phone — either orientation — at the 15px floor, while desktops and ultrawides reach
+       the 24px cap (both terms clear it there). */
     font-size: clamp(15px, min(2.2vw, 3.5vh), 24px);
     line-height: 1.7;
-    color: rgb(var(--ink));
     padding-bottom: 0.45em;
     clip-path: inset(0 100% 0 0);
   }

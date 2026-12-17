@@ -13,11 +13,9 @@ interface ScribbleLinkProps {
 }
 
 /**
- * A link with the page's hand-drawn underline, so every link reads as one by its mark, not only its
- * teal. Text and underline both take `currentColor`, so they darken together on hover; the
- * underline's placement lives in the `.scribble` rule in `index.css`.
+ * A link with the page's hand-drawn underline, so it reads as a link by its mark, not only its teal.
  * @param props - Destination, text, and an optional layout class and style
- * @returns The underlined link
+ * @returns The link, its text and underline sharing `currentColor` so both darken on hover
  */
 export const ScribbleLink: FC<ScribbleLinkProps> = ({ href, label, className, style }) => {
   const opensNewTab = !href.startsWith('mailto:');

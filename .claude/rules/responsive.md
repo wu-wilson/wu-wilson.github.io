@@ -7,7 +7,7 @@ paths:
 
 # Responsive Design
 
-One implementation, made responsive by the engine's per-frame layout math — not by media queries or separate component trees. `useNotebookFilm` re-derives the layout every frame from the **stage's own measured box** (`stageW`/`stageH`), so it adapts continuously as the surface changes.
+One implementation, made responsive by the engine's layout math — not by media queries or separate component trees. `useNotebookFilm` re-derives the layout on every repaint from the **stage's own measured box** (`stageW`/`stageH`), so it adapts continuously as the surface changes.
 
 **Measure the stage, never `window.innerWidth`/`innerHeight`.** The two diverge while mobile browser chrome animates — the window reports the visual viewport, the fixed stage keeps its own size — so window-derived layout paints the drawing into a surface it was not measured for, mis-sizing it and detaching it from the captions. A `ResizeObserver` on the stage re-measures and sets the dirty flag; `resize` is the fallback. It watches the captions and hint too, since text-only zoom resizes them without touching the stage. Rationale in the engine's own comment.
 
@@ -22,7 +22,7 @@ One implementation, made responsive by the engine's per-frame layout math — no
 
 ## Caption type scale
 
-The caption scale (values in the `design-tokens` skill) is **height-aware on purpose**. A width-only `vw` scale inflated captions from 15px to ~18.6px when a phone rotated — same physical screen, bigger text — so a `vh` term pins every phone, in either orientation, to the 15px floor. Larger screens sit at or near the 24px cap: on most desktops and ultrawides both terms clear it, a short laptop window lands just under it on the `vh` term (23px at 1366×657), and a portrait tablet follows `vw`. Any future fluid type on this site should be sized the same way; don't reintroduce a bare `vw` scale.
+The caption scale (values in the `design-tokens` skill) is **height-aware on purpose**. A width-only `vw` scale would inflate captions from 15px to ~18.6px when a phone rotates — same physical screen, bigger text — so a `vh` term pins every phone, in either orientation, to the 15px floor. Larger screens sit at or near the 24px cap: on most desktops and ultrawides both terms clear it, a short laptop window lands just under it on the `vh` term (23px at 1366×657), and a portrait tablet follows `vw`. Any future fluid type on this site should be sized the same way; don't use a bare `vw` scale.
 
 ## The resume link
 
@@ -31,7 +31,7 @@ The one persistent fixture. It sits in the **top-right in every orientation**, w
 - Insets are fluid and safe-area-aware — `top: max(clamp(14px, 2.2vh, 28px), env(safe-area-inset-top))`, `right` likewise on `2.2vw`/`40px` — so the link breathes on ultrawide (40px in) and tucks in on a phone (16px in). Its type scale is in the `design-tokens` skill.
 - The `env(...)` terms matter: `viewport-fit=cover` makes notch and rounded-corner insets real, and they land on the left/right edges in landscape.
 - **The box stays shrink-wrapped to the word, so nothing in flow inside it may be percentage-sized.** With no `width` on an absolutely positioned box the width is shrink-to-fit, which makes an in-flow percentage child a cyclic percentage that each engine resolves its own way — Safari once stretched the whole link to the 300px default replaced width. The hand-drawn underline (the shared `.scribble` rule every `ScribbleLink` uses) is therefore positioned rather than in flow (`left: 0; bottom: 0; width: 100%`), with `.resume-link`'s `padding-bottom: 0.5em` reserving its band, keeping it out of the shrink-to-fit pass. Keep any future decoration out of flow the same way.
-- **What keeps it clear is the caption type scale above, not a breakpoint.** In the landscape branch the caption column is vertically centred on the right, so its height — driven by font size — is what decides whether it reaches the corner. At the old 19px landscape captions it collided on short viewports and needed a corner swap; at 15px current phones in landscape clear it by 58–105px full-screen. If you ever raise the caption size again, re-measure this before assuming it still fits.
+- **What keeps it clear is the caption type scale above, not a breakpoint.** In the landscape branch the caption column is vertically centred on the right, so its height — driven by font size — is what decides whether it reaches the corner. At 15px, current phones in landscape clear it by 58–105px full-screen. If you ever raise the caption size, re-measure this before assuming it still fits.
 
 ## Targets
 
@@ -42,9 +42,9 @@ When checking a persistent fixture, test it against the **tallest caption** (sta
 ## Viewport & safe areas
 
 - `index.html` sets `viewport-fit=cover`; the paper stage fills notch/home-indicator insets.
-- `onScroll`, `onFocusIn`, and `onResize` keep `window.innerHeight` — the scroll range (`scrollHeight − innerHeight`) is a document question, not a stage one. It is the one thing the window is still the right source for; layout is not.
+- `handleScroll`, `handleFocusIn`, and `handleResize` keep `window.innerHeight` — the scroll range (`scrollHeight − innerHeight`) is a document question, not a stage one. It is the one thing the window is still the right source for; layout is not.
 - The scroll track is sized in `vh` while the browser keeps `scrollY` in px, so a resize moves the story. A width change (rotating a phone, resizing a window sideways) scrolls to the same progress so the visitor keeps their place; a height-only change (browser chrome showing or hiding) only re-reads the progress, because scrolling mid-gesture would cut momentum short.
-- The stage is `position: fixed; inset: 0`, so its box tracks browser chrome as it shows/hides and the drawing follows. Do not swap the layout math to a fixed `vh` — or back to `window.inner*`, which is what the box measurement replaced.
+- The stage is `position: fixed; inset: 0`, so its box tracks browser chrome as it shows/hides and the drawing follows. Do not swap the layout math to a fixed `vh` or to `window.inner*`.
 - `html { overflow-x: clip }` — the site only ever scrolls vertically; never allow horizontal overflow.
 
 ## States

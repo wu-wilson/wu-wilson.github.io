@@ -14,8 +14,8 @@ Warm graph-paper, hand-drawn doodle aesthetic — cream page, a school-blue grid
 
 - All colors via CSS custom properties / Tailwind semantic tokens. Never hardcode hex in components (no `bg-[#ABC]`), and never in the engine — its fills draw in `currentColor` (the page's `--ink` text colour, which the doodle SVG inherits) and fade with `fill-opacity`.
 - **Light, single theme** — palette on `:root` in `index.css`. No `dark:` prefixes, no theme toggle.
-- Tokens are **space-separated RGB channels** (`--ink: 38 36 31;`, hex in a comment), consumed via `rgb(var(--token) / <alpha-value>)` in `tailwind.config.js` so `text-ink/60` resolves. Inline-style colours wrap as `rgb(var(--token))` (the scroll hint, the work-history lines); SVG `fill`/`stroke` and engine fills use `currentColor` instead.
-- **Tailwind only scans `className` values**, via a custom `extract` in `tailwind.config.js`. Its default extractor treats every word in a file as a possible class, and this project's vocabulary collides with utility names (`collapse` the stroke constructor, `onResize`, `position: 'absolute'`, the word "grid" in a docstring), which shipped a dozen utilities no markup used. Write classes as literal text inside `className` — a class assembled dynamically won't be generated.
+- Tokens are **space-separated RGB channels** (`--ink: 38 36 31;`, hex in a comment), so any of them takes an alpha. `tailwind.config.js` maps only `paper` and `ink`, the two the base styles `@apply`, as `rgb(var(--token))`; add a token there only when a utility uses it. Inline-style colours wrap as `rgb(var(--token))` (the work-history lines); SVG `fill`/`stroke` and engine fills use `currentColor` instead.
+- **No utilities layer.** No markup uses a utility class, so `index.css` has no `@tailwind utilities`. Don't add it for one class: Tailwind reads every word in `src/` as a candidate, and this project's vocabulary (`collapse` the stroke constructor, the `'resize'` event, `position: 'absolute'`, the word "grid" in a docstring) would ship a dozen utilities no markup uses. Tailwind keeps a `@layer components` rule only when it finds the class in `src/`, so write each class name out whole — one assembled dynamically is dropped.
 - The palette: paper `--paper` fills the viewport; `--ink` is every stroke and all primary text; `--ink-soft` is the dimmed work-history lines; links use `--link` / `--link-hover` (teal); the graph grid is `--grid` (school blue).
 
 ## Visual language
@@ -31,7 +31,7 @@ Warm graph-paper, hand-drawn doodle aesthetic — cream page, a school-blue grid
 
 ## Stylesheet vs. inline style
 
-- Use **CSS in `index.css`** for fonts, colors, links, focus rings, and the `.graph-paper`, `.resume-link`, and `[data-ann]` rules. Tailwind's whole contribution is its reset, the semantic color/font tokens, and four `@apply`ed utilities on `html`/`body` — no component uses a utility class.
+- Use **CSS in `index.css`** for fonts, colors, links, focus rings, and the `.graph-paper`, `.resume-link`, and `[data-ann]` rules. Tailwind's whole contribution is its reset, the semantic color/font tokens, and four `@apply`ed utilities on `html`/`body` — no component uses a utility class. `corePlugins` in `tailwind.config.js` enables only the reset and those utilities' plugins, so the build ships none of Tailwind's unused `--tw-*` defaults; `@apply` another utility and add its plugin there.
 - Use **inline `style`** for what the engine drives and for one-off component layout: the fixed stage, the scroll track's height, the SVG group `transform`, `clip-path`, and any JS-derived value. This is a deliberately inline-heavy port — a pixel-and-motion-exact scroll morph — and that is the sanctioned reason.
 - **Anything needing a media query, a pseudo-class, or a fluid `clamp()` goes in `index.css`** — inline styles can't express them. That is why the resume link is a `.resume-link` class rather than a style object, and why the two fluid type scales live in CSS.
 

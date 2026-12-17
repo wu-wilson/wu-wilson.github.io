@@ -1,13 +1,6 @@
-/**
- * The doodle geometry types, shared by the stage data and the engine. `Point` is a tuple;
- * `Stroke` and `Stage` are plain arrays held to fixed lengths by convention (`NP` points, `NS`
- * strokes) — that fixed shape is what lets any doodle morph into any other.
- */
+/** The doodle geometry types, fixed in length (`NP`, `NS`) so any doodle morphs into any other. */
 
-/**
- * A single point in the SVG world coordinate space (`0 0 1600 900` viewBox), as an `[x, y]`
- * tuple. Every stroke is a fixed-length list of these so strokes can morph point-by-point.
- */
+/** A point `[x, y]` in the SVG's `1600×900` world coordinates. */
 export type Point = [number, number];
 
 /** One pen stroke: an ordered list of `NP` points, drawn as a smooth (or sharp) polyline. */

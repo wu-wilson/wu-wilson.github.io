@@ -2,14 +2,13 @@ import type { FC } from 'react';
 
 import { Notebook } from './components/Notebook';
 
-import { useMediaQuery } from './hooks/useMediaQuery';
+import { useReducedMotion } from './hooks/useReducedMotion';
 
 /**
- * Root component. Renders the single doodle notebook and reads the reduced-motion preference,
- * threading it into the animation engine.
+ * The root: the doodle notebook, with the reduced-motion preference threaded into its engine.
  * @returns The site
  */
 export const App: FC = () => {
-  const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
+  const reducedMotion = useReducedMotion();
   return <Notebook reducedMotion={reducedMotion} />;
 };

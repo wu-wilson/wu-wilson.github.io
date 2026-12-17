@@ -1,8 +1,4 @@
-/**
- * The stroke constructors the seven doodles are drawn with, the two counts that fix the
- * stroke-and-point grid every stage shares, and the geometry and easing helpers the engine
- * paints with. Every function here is pure — no DOM, no state, no time.
- */
+/** Stroke constructors, the grid every stage shares, and the engine's pure geometry helpers. */
 
 import type { Point, Stroke } from '../types/doodle';
 
@@ -27,8 +23,23 @@ export const seg = (x1: number, y1: number, x2: number, y2: number): Stroke =>
   ]);
 
 /**
- * An ellipse sampled into `NP` points, starting at the top and going clockwise (used for every
- * oval and circle, from the filled eyes to the coffee mug's rim and surface).
+ * An elliptical arc sampled into `NP` points, running clockwise from one angle to another.
+ * @param cx - Centre x
+ * @param cy - Centre y
+ * @param rx - Horizontal radius
+ * @param ry - Vertical radius
+ * @param from - Start angle in degrees, 0 pointing right and 90 down
+ * @param to - End angle in degrees, past `from`
+ * @returns The stroke's `NP` points
+ */
+export const arc = (cx: number, cy: number, rx: number, ry: number, from: number, to: number): Stroke =>
+  Array.from({ length: NP }, (_, i): Point => {
+    const a = ((from + ((to - from) * i) / (NP - 1)) * Math.PI) / 180;
+    return [cx + rx * Math.cos(a), cy + ry * Math.sin(a)];
+  });
+
+/**
+ * A full ellipse sampled into `NP` points, clockwise from the top (every closed oval and circle).
  * @param cx - Centre x
  * @param cy - Centre y
  * @param rx - Horizontal radius
@@ -36,10 +47,7 @@ export const seg = (x1: number, y1: number, x2: number, y2: number): Stroke =>
  * @returns The stroke's `NP` points
  */
 export const ell = (cx: number, cy: number, rx: number, ry: number): Stroke =>
-  Array.from({ length: NP }, (_, i): Point => {
-    const a = ((-90 + (360 * i) / (NP - 1)) * Math.PI) / 180;
-    return [cx + rx * Math.cos(a), cy + ry * Math.sin(a)];
-  });
+  arc(cx, cy, rx, ry, -90, 270);
 
 /**
  * A full circle sampled into `NP` points — an {@link ell} with equal radii.
@@ -60,10 +68,9 @@ export const collapse = (x: number, y: number): Stroke =>
   Array.from({ length: NP }, (): Point => [x, y]);
 
 /**
- * An open polyline through the given corner points, arc-length-resampled to `NP` evenly spaced
- * points so it morphs smoothly against any other stroke regardless of how many corners it has.
+ * An open polyline through corner points, resampled by arc length so it morphs against any stroke.
  * @param pts - The polyline's corner points, in order
- * @returns The stroke's `NP` points
+ * @returns The stroke's `NP` points, evenly spaced along it
  */
 export const poly = (...pts: Point[]): Stroke => {
   const d: number[] = [];
@@ -92,8 +99,18 @@ export const poly = (...pts: Point[]): Stroke => {
 };
 
 /**
- * A stroke's bounding-box extent — its width plus its height — used to tell "real" strokes from
- * ones parked at (or pinched down to) a point.
+ * A closed rectangle as one stroke, started mid-edge so the smoothing rounds all four corners alike.
+ * @param x - Left edge in world coords
+ * @param y - Top edge in world coords
+ * @param w - Width in world px
+ * @param h - Height in world px
+ * @returns The stroke's `NP` points
+ */
+export const box = (x: number, y: number, w: number, h: number): Stroke =>
+  poly([x + w / 2, y], [x + w, y], [x + w, y + h], [x, y + h], [x, y], [x + w / 2, y]);
+
+/**
+ * A stroke's bounding-box width plus height, which tells real strokes from parked or pinched ones.
  * @param pts - Any list of points in world coords
  * @returns Width + height of the bounding box, in world px
  */
@@ -129,11 +146,10 @@ export const smoothstep = (t: number): number => {
 };
 
 /**
- * Build an SVG path `d` string from a stroke's live points. Smooth strokes join with
- * quadratic curves through each point to the midpoint of the next pair (a hand-drawn feel);
- * `sharp` strokes join with straight segments so corners (the tie) stay crisp.
+ * Build an SVG path `d` string from a stroke's live points.
  * @param pts - The stroke's `NP` live points
- * @param sharp - When `true`, use straight `L` segments instead of quadratic curves
+ * @param sharp - When `true`, straight `L` segments keep corners crisp (the tie); otherwise quadratic
+ *   curves run through each point to the next pair's midpoint, for a hand-drawn feel
  * @returns The SVG path `d` attribute value
  */
 export const strokePath = (pts: Point[], sharp: boolean): string => {

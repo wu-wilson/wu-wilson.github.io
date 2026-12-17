@@ -1,21 +1,13 @@
-/**
- * The seven finished doodles, their visual centres, and the strokes each fills, built from the
- * stroke constructors in `lib/doodle.ts`. Coordinates are hand-placed and are the single source of
- * truth for the geometry; retune here, never in the engine.
- */
+/** The seven doodles, their centres and their fills: hand-placed, the geometry's one source of truth. */
 
-import { circle, collapse as C, ell, poly, seg } from '../lib/doodle';
+import { arc, box, circle, collapse as C, ell, poly, seg } from '../lib/doodle';
 
 import type { Point, Stage } from '../types/doodle';
 
-/**
- * The seven doodles, each a set of `NS` strokes, in scroll order: `0` stick figure raising a
- * hammer, `1` krawly web, `2` tallies receipt, `3` rampr graph, `4` stick figure in a tie with
- * briefcase, `5` coffee, `6` mail. Adjacent stages morph stroke-for-stroke, so slot `i` is one pen
- * stroke's identity through the film, not a fixed feature — slot 5 is an arm here, the tie body in
- * stage 4, a steam squiggle in stage 5. Slots a stage doesn't need park at a collapse point.
- */
+/** The seven doodles in scroll order, `NS` strokes each, morphing stroke-for-stroke. */
 export const STAGES: Stage[] = [
+  // Slot `i` is one pen stroke's identity, not a feature: slot 5 is an arm in stage 0, the tie in
+  // stage 4 and steam in stage 5. Slots a stage doesn't need park at a collapse point.
   // 0 — stick figure raising a hammer
   [
     circle(766, 369, 65), ell(746, 353, 3.4, 5.6), ell(786, 353, 3.4, 5.6),
@@ -48,13 +40,15 @@ export const STAGES: Stage[] = [
     seg(734, 452, 852, 451), seg(734, 504, 866, 503),
     C(800, 420), C(800, 420), C(800, 420), C(800, 420), C(800, 420), C(800, 420), C(800, 420), C(800, 420),
   ],
-  // 3 — rampr: rising axes + jagged line with a stroke-only arrowhead
+  // 3 — typurr: a cat peeking over a keyboard, paws on its edge
   [
-    seg(560, 260, 560, 600), seg(560, 600, 1060, 596),
-    poly([576, 570], [646, 522], [692, 550], [766, 462], [832, 384], [912, 414], [986, 326], [1052, 300]),
-    poly([1025, 295], [1058, 297], [1035, 321]), C(800, 420),
-    C(800, 420), C(800, 420), C(800, 420), C(800, 420), C(800, 420),
-    C(800, 420), C(800, 420), C(800, 420), C(800, 420), C(800, 420), C(800, 420), C(800, 420), C(800, 420),
+    arc(800, 420, 120, 100, 127, 413), ell(752, 424, 8, 10), ell(848, 424, 8, 10),
+    poly([780, 456], [790, 466], [800, 458], [810, 466], [820, 456]), seg(620, 500, 980, 500),
+    box(720, 556, 160, 18), poly([660, 430], [738, 452], [662, 474]), poly([940, 430], [862, 452], [938, 474]),
+    box(652, 518, 44, 24), box(778, 518, 44, 24), box(841, 518, 44, 24), box(904, 518, 44, 24),
+    poly([620, 500], [622, 590], [978, 592], [980, 500]), box(715, 518, 44, 24),
+    arc(840, 500, 18, 16, 180, 360), arc(760, 500, 18, 16, 180, 360),
+    poly([696, 370], [700, 288], [750, 329]), poly([851, 329], [900, 288], [904, 370]),
   ],
   // 4 — stick figure in a tie, holding a briefcase
   [
@@ -85,18 +79,10 @@ export const STAGES: Stage[] = [
   ],
 ];
 
-/**
- * Each stage's hand-tuned visual centre in world coords. The engine interpolates between the
- * current pair and pins the result to the drawing band's centre, so every doodle sits centred
- * regardless of where its strokes happen to fall in the `1600×900` world.
- */
+/** Each stage's hand-tuned visual centre, which the engine pins to the drawing band's centre. */
 export const ANCHORS: Point[] = [
-  [810, 498], [800, 400], [800, 372], [785, 458], [815, 498], [818, 424], [801, 414],
+  [810, 498], [800, 400], [800, 372], [800, 440], [815, 498], [818, 424], [801, 414],
 ];
 
-/**
- * The slots each stage draws as solid ink rather than outline: the stick figures' eyes (1, 2), the
- * tie (5, 15), and the coffee's surface (2 again). The engine fades a fill with its stroke's morph
- * when only one side of the morph fills that slot, and holds it solid when both do.
- */
-export const FILLS: number[][] = [[1, 2], [], [], [], [1, 2, 5, 15], [2], []];
+/** The slots each stage fills with ink: the eyes (1, 2), the tie (5, 15) and the coffee (2). */
+export const FILLS: number[][] = [[1, 2], [], [], [1, 2], [1, 2, 5, 15], [2], []];

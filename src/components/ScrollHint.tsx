@@ -1,14 +1,8 @@
 import type { CSSProperties, FC } from 'react';
 
-/**
- * Base style for the hint; the engine drives its `opacity`, `top`, `bottom`, and `--hint-stroke`.
- * It starts hidden and the engine shows it, so a load partway through the story never flashes it.
- * A cue, not a control: once faded it stays in place over the later captions, so it never takes
- * pointer events.
- */
+/** The hint's base style; the engine drives its `opacity`, `top`, `bottom` and `--hint-stroke`. */
 const hintStyle: CSSProperties = {
   position: 'absolute',
-  bottom: 12,
   left: '50%',
   transform: 'translateX(-50%)',
   display: 'flex',
@@ -16,18 +10,17 @@ const hintStyle: CSSProperties = {
   alignItems: 'center',
   gap: 2,
   fontSize: 14,
-  color: 'rgb(var(--ink))',
+  // Hidden until the engine shows it, so a load partway through the story never flashes it.
   opacity: 0,
   transition: 'opacity .5s',
+  // A cue, not a control: once faded it stays in place over the later captions.
   pointerEvents: 'none',
 };
 
 /**
- * The "scroll" cue with a hand-drawn down arrow (bowed shaft, stroke-only head), tagged
- * `data-hint`. Shown by the engine at the top of the story and faded out after the first bit of
- * scroll; the arrow nudges on a CSS loop (`.hint-arrow` in `index.css`) — the one motion the
- * engine does not drive.
- * @returns The scroll hint
+ * The "scroll" cue and its hand-drawn arrow, shown at the top of the story and faded out by the engine.
+ * @returns The hint, its arrow nudging on the `.hint-arrow` CSS loop, the one motion the engine
+ *   doesn't drive
  */
 export const ScrollHint: FC = () => (
   <div data-hint style={hintStyle}>

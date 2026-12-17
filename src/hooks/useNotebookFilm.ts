@@ -23,26 +23,26 @@ import { ANCHORS, FILLS, STAGES } from '../constants/stages';
 import type { Point } from '../types/doodle';
 
 /**
- * The engine's one reveal shape: ramps up through the previous half-stage, holds while stage `i`
- * is on screen, ramps back down through the next. Drives the caption wipes, the axis labels, and
- * the tie's switch to sharp corners.
+ * The engine's one reveal shape, behind the caption wipes and the tie's sharp corners.
  * @param q - Timeline position in stage units (`progress × (STAGES.length - 1)`)
  * @param i - Stage index the window is centred on
- * @returns Reveal amount in `[0, 1]`
+ * @returns Reveal amount in `[0, 1]`: rising through the previous half-stage, full while stage `i` is on
+ *   screen, falling through the next
  */
 const stageWindow = (q: number, i: number): number =>
   clamp01((q - (i - REVEAL_HALF)) * REVEAL_RAMP) * clamp01((i + REVEAL_HALF - q) * REVEAL_RAMP);
 
-/** A stroke's mean height in world coords — where it sits, top to bottom. */
+/**
+ * A stroke's mean height: where it sits, top to bottom.
+ * @param pts - The stroke's points in world coords
+ * @returns The points' mean y
+ */
 const midY = (pts: Point[]): number => pts.reduce((sum, pt) => sum + pt[1], 0) / pts.length;
 
-/**
- * Each morph's stroke order, as a `0..1` rank per slot: strokes start top to bottom by where they
- * land (or, for one parking, where it leaves), so a transition reads as the next doodle being
- * drawn rather than every line moving at once.
- */
+/** Each morph's stroke order, a `0..1` rank per slot from top to bottom, so it looks drawn. */
 const MORPH_ORDER: number[][] = STAGES.slice(0, -1).map((A, k) => {
   const B = STAGES[k + 1];
+  // A stroke ranks by where it lands, or by where it leaves when it parks.
   const heights = A.map((pa, si) => midY(extent(B[si]) < 6 ? pa : B[si]));
   const rank: number[] = [];
   heights
@@ -54,7 +54,10 @@ const MORPH_ORDER: number[][] = STAGES.slice(0, -1).map((A, k) => {
   return rank;
 });
 
-/** Fresh boil jitter: `NS × NP` random `[dx, dy]` offsets in world px, uniform in `[-AMP/2, +AMP/2]`. */
+/**
+ * Fresh boil jitter for every point of every stroke.
+ * @returns `NS × NP` random `[dx, dy]` offsets in world px, uniform in `[-AMP/2, +AMP/2]`
+ */
 const makeJitter = (): Point[][] =>
   Array.from({ length: NS }, () =>
     Array.from({ length: NP }, (): Point => [
@@ -64,12 +67,9 @@ const makeJitter = (): Point[][] =>
   );
 
 /**
- * Drive the doodle film: one `requestAnimationFrame` loop turns scroll position into a smoothed
- * progress value, then paints the whole frame as a pure function of it — morph, boil, band
- * layout, and caption wipes. Animated elements are found by their `data-*` marker inside the
- * stage, so they can live in separate components.
- * @param rootRef - Ref to the fixed stage: container of the animated elements, and the surface
- * every layout number is measured from
+ * Drive the doodle film from scroll progress: one `requestAnimationFrame` loop, repainting on change.
+ * @param rootRef - The fixed stage, holding the elements the engine finds by their `data-*` markers and
+ *   measured for every layout number
  * @param reducedMotion - When `true`, snap to the scroll position and disable the idle wobble
  */
 export function useNotebookFilm(rootRef: RefObject<HTMLElement>, reducedMotion: boolean): void {
@@ -81,13 +81,13 @@ export function useNotebookFilm(rootRef: RefObject<HTMLElement>, reducedMotion: 
     const anns = Array.from(root.querySelectorAll<HTMLElement>('[data-ann]'));
     const zoom = root.querySelector<SVGGElement>('[data-zoom]');
     const hint = root.querySelector<HTMLElement>('[data-hint]');
-    const axes = root.querySelector<SVGGElement>('[data-axes]');
+    if (!zoom || !hint) return;
 
     // Mutable per-run state, kept in closure (updated every frame, never React state).
     let cur = 0;
     let target = 0;
     let dirty = true;
-    let measureKey: string | null = null;
+    let measured = false;
     // Always measured (below) before they are first read; 0 is just a placeholder.
     let capH = 0;
     let sideCapH = 0;
@@ -136,12 +136,12 @@ export function useNotebookFilm(rootRef: RefObject<HTMLElement>, reducedMotion: 
       const kSlice = Math.max(stageW / 1600, stageH / 900);
       const wide = stageH < 480 && stageW > stageH;
 
-      // Measure once per stage size (re-measured on resize/font load), each layout's caption
-      // column applied first so a caption is never measured at another layout's width: the
-      // tallest caption stacked under the drawing, stage 0's alone, the scroll cue, and, on a
+      // Measure once, and again after a resize or the font load, each layout's caption column
+      // applied first so a caption is never measured at another layout's width: the tallest
+      // caption stacked under the drawing, stage 0's alone, the scroll cue, and, on a
       // phone-landscape stage, the tallest caption in the side column.
-      if (measureKey !== stageW + 'x' + stageH) {
-        measureKey = stageW + 'x' + stageH;
+      if (!measured) {
+        measured = true;
         if (wide) {
           setColumn(true);
           sideCapH = Math.max(...anns.map((g) => g.offsetHeight));
@@ -149,8 +149,8 @@ export function useNotebookFilm(rootRef: RefObject<HTMLElement>, reducedMotion: 
         setColumn(false);
         const capHeights = anns.map((g) => g.offsetHeight);
         capH = Math.max(60, ...capHeights);
-        openingCapH = capHeights[0] || capH;
-        hintH = hint ? hint.offsetHeight : 0;
+        openingCapH = capHeights[0];
+        hintH = hint.offsetHeight;
       }
       // Phone landscape puts the captions in a column beside the drawing, unless that column is
       // too narrow to hold them (a zoomed-in page); the stacked layout then takes over.
@@ -182,37 +182,33 @@ export function useNotebookFilm(rootRef: RefObject<HTMLElement>, reducedMotion: 
       const acy = aA[1] + (aB[1] - aA[1]) * f;
       const vbx = 800 + (drawCX - stageW / 2) / kSlice;
       const vby = 450 + (drawCY - stageH / 2) / kSlice;
-      if (zoom) {
-        zoom.setAttribute(
-          'transform',
-          'translate(' + (vbx - acx * s).toFixed(1) + ' ' + (vby - acy * s).toFixed(1) + ') scale(' + s.toFixed(4) + ')'
-        );
-      }
+      zoom.setAttribute(
+        'transform',
+        'translate(' + (vbx - acx * s).toFixed(1) + ' ' + (vby - acy * s).toFixed(1) + ') scale(' + s.toFixed(4) + ')'
+      );
 
-      if (hint) {
-        hint.style.opacity = p < HINT_FADE ? '1' : '0';
-        // Draw the arrow with the same pen as the doodle. The group scale and the slice scale
-        // cancel in `STROKE_WIDTH × s × kSlice`, so the drawing's rendered stroke is only ever
-        // `STROKE_WIDTH × D / DOODLE_WORLD_SIZE` px — which the arrow's paths adopt verbatim via
-        // `non-scaling-stroke`. `D` folds in the measured caption height, so CSS cannot derive it.
-        // Floored at 1px, so the cue keeps its arrow when a zoomed page shrinks the drawing away.
-        hint.style.setProperty(
-          '--hint-stroke',
-          Math.max(1, (STROKE_WIDTH * D) / DOODLE_WORLD_SIZE).toFixed(2) + 'px'
-        );
-        if (landscape) {
-          hint.style.top = 'auto';
-          hint.style.bottom = 'calc(12px + env(safe-area-inset-bottom))';
-        } else {
-          hint.style.bottom = 'auto';
-          // Under stage 0's caption rather than the tallest one's reservation — `HINT_FADE`
-          // retires the hint before any other caption appears. The clamp subtracts
-          // `HINT_NUDGE_PX` because the arrow's bob is a transform and never reaches layout.
-          hint.style.top =
-            Math.round(
-              Math.min(capTop + openingCapH + 18, stageH - hintH - HINT_NUDGE_PX - 8)
-            ) + 'px';
-        }
+      hint.style.opacity = p < HINT_FADE ? '1' : '0';
+      // Draw the arrow with the same pen as the doodle. The group scale and the slice scale
+      // cancel in `STROKE_WIDTH × s × kSlice`, so the drawing's rendered stroke is only ever
+      // `STROKE_WIDTH × D / DOODLE_WORLD_SIZE` px — which the arrow's paths adopt verbatim via
+      // `non-scaling-stroke`. `D` folds in the measured caption height, so CSS cannot derive it.
+      // Floored at 1px, so the cue keeps its arrow when a zoomed page shrinks the drawing away.
+      hint.style.setProperty(
+        '--hint-stroke',
+        Math.max(1, (STROKE_WIDTH * D) / DOODLE_WORLD_SIZE).toFixed(2) + 'px'
+      );
+      if (landscape) {
+        hint.style.top = 'auto';
+        hint.style.bottom = 'calc(12px + env(safe-area-inset-bottom))';
+      } else {
+        hint.style.bottom = 'auto';
+        // Under stage 0's caption rather than the tallest one's reservation — `HINT_FADE`
+        // retires the hint before any other caption appears. The clamp subtracts
+        // `HINT_NUDGE_PX` because the arrow's bob is a transform and never reaches layout.
+        hint.style.top =
+          Math.round(
+            Math.min(capTop + openingCapH + 18, stageH - hintH - HINT_NUDGE_PX - 8)
+          ) + 'px';
       }
 
       const wWork = stageWindow(q, 4);
@@ -273,8 +269,7 @@ export function useNotebookFilm(rootRef: RefObject<HTMLElement>, reducedMotion: 
         path.style.fillOpacity = fill.toFixed(3);
       });
 
-      // Captions wipe in left-to-right over their own stage's window; the rampr axis labels
-      // share the tallies→rampr→work window via stage 3's.
+      // Captions wipe in left-to-right over their own stage's window.
       anns.forEach((g, i) => {
         const v = stageWindow(q, i);
         // The negative top leaves room for a first-line link's focus ring, which overhangs the box.
@@ -284,12 +279,11 @@ export function useNotebookFilm(rootRef: RefObject<HTMLElement>, reducedMotion: 
         g.style.pointerEvents = v > 0 ? 'auto' : 'none';
         g.style.top = landscape ? '50%' : Math.round(capTop) + 'px';
       });
-      if (axes) axes.setAttribute('opacity', stageWindow(q, 3).toFixed(3));
     };
 
-    const onScroll = () => {
+    const handleScroll = () => {
       const max = document.documentElement.scrollHeight - window.innerHeight;
-      target = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+      target = max > 0 ? clamp01(window.scrollY / max) : 0;
     };
     // Re-measure and repaint whenever the drawing surface changes size. The observer is the
     // load-bearing trigger: it catches the stage's own box moving while browser chrome animates,
@@ -300,31 +294,30 @@ export function useNotebookFilm(rootRef: RefObject<HTMLElement>, reducedMotion: 
     // story. A new width (a rotation, a window resized sideways) holds the visitor's place by
     // scrolling to the same progress; a height-only change (browser chrome showing or hiding
     // mid-scroll) just re-reads it, since scrolling then would cut momentum short.
-    const onResize = () => {
-      const widthChanged = root.getBoundingClientRect().width !== stageW;
+    const handleResize = () => {
+      const lastW = stageW;
       measureStage();
-      measureKey = null;
+      measured = false;
       dirty = true;
-      if (widthChanged) {
+      if (stageW !== lastW) {
         window.scrollTo(0, target * (document.documentElement.scrollHeight - window.innerHeight));
       }
-      onScroll();
+      handleScroll();
     };
     // It also watches the captions and the hint, which change size on their own when only text is
     // zoomed; with the stage's width unchanged, that just re-measures.
-    const observer = new ResizeObserver(onResize);
-    [root, ...anns].forEach((el) => observer.observe(el));
-    if (hint) observer.observe(hint);
+    const observer = new ResizeObserver(handleResize);
+    [root, ...anns, hint].forEach((el) => observer.observe(el));
 
     // Keyboard focus on a caption's link scrolls the story to that caption's stage, so tabbing
     // walks the film and focus never lands on a link that is still clipped out of view. Mouse focus
     // (not `:focus-visible`) and the focus a browser restores when the window comes back are left
     // alone, so neither rewinds the film to a link used earlier.
     let restoring: Element | null = null;
-    const onBlur = () => {
+    const handleBlur = () => {
       restoring = document.activeElement;
     };
-    const onFocusIn = (event: FocusEvent) => {
+    const handleFocusIn = (event: FocusEvent) => {
       const focused = event.target;
       const restored = focused === restoring;
       restoring = null;
@@ -334,8 +327,8 @@ export function useNotebookFilm(rootRef: RefObject<HTMLElement>, reducedMotion: 
       const max = document.documentElement.scrollHeight - window.innerHeight;
       window.scrollTo(0, (max * i) / (STAGES.length - 1));
     };
-    root.addEventListener('focusin', onFocusIn);
-    window.addEventListener('blur', onBlur);
+    root.addEventListener('focusin', handleFocusIn);
+    window.addEventListener('blur', handleBlur);
 
     let boil: ReturnType<typeof setInterval> | undefined;
     if (!reducedMotion) {
@@ -345,15 +338,15 @@ export function useNotebookFilm(rootRef: RefObject<HTMLElement>, reducedMotion: 
       }, BOIL_MS);
     }
 
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onResize);
-    onScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('resize', handleResize);
+    handleScroll();
     // Start at the current position rather than easing up from stage 0, so a restarted engine (a
     // reduced-motion change, a reload with a restored scroll) never replays the film.
     cur = target;
     // The caption band is measured in px, so re-measure once the handwriting font swaps in.
     document.fonts.ready.then(() => {
-      measureKey = null;
+      measured = false;
       dirty = true;
     });
 
@@ -376,10 +369,10 @@ export function useNotebookFilm(rootRef: RefObject<HTMLElement>, reducedMotion: 
       cancelAnimationFrame(raf);
       if (boil) clearInterval(boil);
       observer.disconnect();
-      root.removeEventListener('focusin', onFocusIn);
-      window.removeEventListener('blur', onBlur);
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onResize);
+      root.removeEventListener('focusin', handleFocusIn);
+      window.removeEventListener('blur', handleBlur);
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', handleResize);
     };
   }, [rootRef, reducedMotion]);
 }

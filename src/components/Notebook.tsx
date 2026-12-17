@@ -16,11 +16,9 @@ interface NotebookProps {
 }
 
 /**
- * The whole site: a tall empty scroll track drives a fixed, full-viewport graph-paper stage
- * holding the doodle SVG, the captions, the scroll hint, and the resume link. React renders this
- * structure once; the rAF engine reads scroll and paints every frame after that.
+ * The whole site: an empty scroll track driving a fixed graph-paper stage the engine paints.
  * @param reducedMotion - Forwarded to the engine to drop easing and the boil
- * @returns The notebook experience
+ * @returns The scroll track and the stage, rendered once and painted by the engine from then on
  */
 export const Notebook: FC<NotebookProps> = ({ reducedMotion }) => {
   const stageRef = useRef<HTMLElement>(null);

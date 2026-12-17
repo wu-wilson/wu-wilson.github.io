@@ -5,15 +5,12 @@ import { NS } from '../lib/doodle';
 import { STROKE_WIDTH } from '../constants/animations';
 
 /**
- * The single SVG that holds the whole doodle: the `NS` stroke paths (`data-s`) and the rampr axis
- * labels (`data-axes`), inside the group the engine transforms to place and scale them
- * (`data-zoom`). Paths render empty — the engine paints their `d`, opacity, and fill every frame.
- * Everything draws in `currentColor`, inherited from the page's ink text colour, so a forced-colors
- * theme recolours the drawing with the text. `aria-hidden` because the captions already carry the
- * drawing's meaning in prose.
- * @returns The doodle SVG
+ * The one SVG: the `NS` stroke paths (`data-s`) in the group the engine places and scales (`data-zoom`).
+ * @returns The doodle SVG, its paths empty until the engine paints their `d`, opacity and fill
  */
 export const DoodleStage: FC = () => (
+  // It draws in the inherited `currentColor`, so a forced-colors theme recolours it with the text, and
+  // stays hidden from assistive tech, since the captions carry its meaning in prose.
   <svg
     viewBox="0 0 1600 900"
     preserveAspectRatio="xMidYMid slice"
@@ -28,21 +25,6 @@ export const DoodleStage: FC = () => (
       {Array.from({ length: NS }, (_, i) => (
         <path key={i} data-s={i} />
       ))}
-      <g data-axes opacity={0}>
-        <text x={762} y={662} fontSize={34} stroke="none" fill="currentColor">
-          time
-        </text>
-        <text
-          x={520}
-          y={480}
-          fontSize={34}
-          stroke="none"
-          transform="rotate(-90 520 480)"
-          fill="currentColor"
-        >
-          hiring
-        </text>
-      </g>
     </g>
   </svg>
 );

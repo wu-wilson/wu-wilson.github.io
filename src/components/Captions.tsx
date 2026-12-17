@@ -7,11 +7,7 @@ import { CONTACT_LINKS, PROJECTS, WORK_HISTORY } from '../constants/content';
 /** A dimmed `.85em` sub-line for the work-history entries. */
 const subLineStyle: CSSProperties = { fontSize: '0.85em', color: 'rgb(var(--ink-soft))' };
 
-/**
- * A `.85em` contact link — smaller, but keeps the teal link color. The taller line keeps the
- * stacked links more than 24px apart at the phone caption size, so each clears the tap-target
- * minimum.
- */
+/** A `.85em` contact link, its taller line keeping each stacked link a 24px tap target on a phone. */
 const linkSubStyle: CSSProperties = { fontSize: '0.85em', lineHeight: 2 };
 
 /** Column wrapper for the multi-line captions (work, contact). */
@@ -23,16 +19,13 @@ const stackStyle: CSSProperties = {
 };
 
 /**
- * The seven one-line captions, one per stage, in scroll order and tagged `data-ann={i}` — the
- * engine positions each under the drawing band and wipes it in as its stage arrives. Base
- * layout and the starting clip live in the `[data-ann]` rule in `index.css`. The opening line is
- * the page's `<h1>`; Tailwind's preflight strips heading margins and sizing, so it renders as a
- * plain caption.
+ * The seven captions in scroll order, tagged `data-ann={i}` for the engine to place and wipe in.
  * @returns The caption layer
  */
 export const Captions: FC = () => (
   <>
     <div data-ann={0}>
+      {/* The page's heading, which Tailwind's preflight strips to a plain caption. */}
       <h1>hi, i'm wilson. i build things.</h1>
     </div>
 
@@ -52,8 +45,8 @@ export const Captions: FC = () => (
 
     <div data-ann={3}>
       <span>
-        and <ScribbleLink href={PROJECTS.rampr.href} label={PROJECTS.rampr.label} />, which shows
-        who's ramping up hiring and who's slowing down.
+        and <ScribbleLink href={PROJECTS.typurr.href} label={PROJECTS.typurr.label} />, a typing
+        test where you earn kibble to unlock cats.
       </span>
     </div>
 

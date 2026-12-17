@@ -1,7 +1,4 @@
-/**
- * Every link and repeated line on the page, kept out of the JSX so the words are easy to edit.
- * One-off caption sentences stay inline in `components/Captions.tsx`.
- */
+/** Every link and repeated line on the page; one-off caption sentences stay inline in `Captions.tsx`. */
 
 /** A labelled link rendered on the page — inside a caption, or the corner resume link. */
 interface CaptionLink {
@@ -16,7 +13,7 @@ const EMAIL = 'wilson.cui.wu@gmail.com';
 export const PROJECTS = {
   krawly: { label: 'krawly', href: 'https://krawly.dev' },
   tallies: { label: 'tallies', href: 'https://tallies.dev' },
-  rampr: { label: 'rampr', href: 'https://rampr.dev' },
+  typurr: { label: 'typurr', href: 'https://typurr.dev' },
 } satisfies Record<string, CaptionLink>;
 
 /** Work-history lines shown, stacked and dimmed, under the "work" caption. Newest first. */
@@ -35,8 +32,5 @@ export const CONTACT_LINKS: CaptionLink[] = [
   { label: 'linkedin.com/in/wils-wu', href: 'https://www.linkedin.com/in/wils-wu' },
 ];
 
-/**
- * The resume PDF — the one link outside the story, pinned to the page corner. Served from
- * `public/` so it ships with the static build; swap that file to update it.
- */
+/** The resume PDF in `public/`, the one link outside the story; swap the file to update it. */
 export const RESUME: CaptionLink = { label: 'resume', href: '/resume.pdf' };

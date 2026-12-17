@@ -15,11 +15,11 @@ paths:
 ## Docstrings
 
 - Every exported function, hook, component, and type has a JSDoc docstring.
-- **Functions, hooks, components:** one-sentence overview (a second sentence when it helps), then `@param name - description` for each parameter, then `@returns description` (omit `@returns` only on void functions). Both tags are mandatory when applicable — never "as appropriate".
-- **Types/interfaces:** one-line overview; add inline `/** … */` on individual fields that need explanation, leave self-evident fields untagged.
+- **Every docstring opens with a one-line overview.** Functions, hooks, and components then take `@param name - description` for each parameter and `@returns description` (omitted only on void functions). Both tags are mandatory when applicable — never "as appropriate". Anything more goes in a tag's description or in a comment at the code it explains, and a tag description that wraps continues three spaces in.
+- **Types/interfaces:** add inline `/** … */` on individual fields that need explanation, leave self-evident fields untagged.
 - `@param`/`@returns` are prose only — don't restate the TypeScript type. Add semantic info the signature doesn't carry (units, normalized 0..1 progress, px, coordinate space, null-vs-empty).
 - Don't use `@throws`; describe failure semantics in prose or a result shape.
-- Internal helpers: a one-line `/** … */` only when the name doesn't carry the whole meaning.
+- Internal helpers get a docstring, in the same format, only when the name doesn't carry the whole meaning.
 
 ## Imports
 
@@ -29,10 +29,10 @@ paths:
 
 ## Naming
 
-- Event handlers: `handle{Event}` (or `on{Event}` for passed-in callbacks). Hooks: `use{Name}`. Booleans: `is`/`has`/`should`.
+- Event handlers: `handle{Event}` (or `on{Event}` for passed-in callbacks). Hooks: `use{Name}`. Booleans read as plain words (`dirty`, `landscape`, `reducedMotion`), with `is`/`has`/`should` only where the bare word would be unclear.
 - PascalCase component files (`Notebook.tsx`); camelCase for hooks, lib, and util files (`useNotebookFilm.ts`, `doodle.ts`).
-- SCREAMING_SNAKE_CASE module constants (`SCROLL_LENGTH_VH`, `BOIL_AMP`); PascalCase types.
-- Animation markers use `data-*` attributes; keep them short and stable (`data-s`, `data-ann`, `data-zoom`, `data-axes`, `data-hint`).
+- SCREAMING_SNAKE_CASE module constants (`SCROLL_LENGTH_VH`, `BOIL_AMP`), except camelCase style objects (`hintStyle`); PascalCase types.
+- Animation markers use `data-*` attributes; keep them short and stable (`data-s`, `data-ann`, `data-zoom`, `data-hint`).
 
 ## Patterns
 
