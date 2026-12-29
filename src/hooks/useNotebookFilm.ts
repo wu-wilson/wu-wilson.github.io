@@ -23,13 +23,24 @@ export function useNotebookFilm(rootRef: RefObject<HTMLElement>, reducedMotion: 
     const hint = root.querySelector<HTMLElement>('[data-hint]');
     if (!doodle || !hint) return;
 
-    let cur = 0;
-    let target = 0;
-    let dirty = true;
+    const scrollRange = () => document.documentElement.scrollHeight - window.innerHeight;
+    const scrollProgress = () => {
+      const range = scrollRange();
+      return range > 0 ? clamp01(window.scrollY / range) : 0;
+    };
+
+    let target = scrollProgress();
+    let progress = target;
+    let jitter = makeJitter();
     let stageBox = root.getBoundingClientRect();
     let layout: Layout | null = null;
-    let jitter = makeJitter();
-    let raf = 0;
+    let dirty = true;
+    let frame = 0;
+
+    const redoLayout = () => {
+      layout = null;
+      dirty = true;
+    };
 
     const placeCaptions = (sideBySide: boolean) => {
       captions.forEach((caption) => {
@@ -60,7 +71,7 @@ export function useNotebookFilm(rootRef: RefObject<HTMLElement>, reducedMotion: 
       return next;
     };
 
-    const paint = (progress: number) => {
+    const paint = () => {
       layout ??= applyLayout();
       const { doodleX, doodleY, doodleScale } = layout;
       const position = progress * LAST_STAGE;
@@ -87,7 +98,6 @@ export function useNotebookFilm(rootRef: RefObject<HTMLElement>, reducedMotion: 
       hint.style.opacity = progress < HINT_FADE ? '1' : '0';
     };
 
-    const scrollRange = () => document.documentElement.scrollHeight - window.innerHeight;
     let heldY: number | null = null;
     let awaitingScrollRestore = true;
     const handleScroll = () => {
@@ -95,62 +105,43 @@ export function useNotebookFilm(rootRef: RefObject<HTMLElement>, reducedMotion: 
       heldY = null;
       const scrollRestored =
         awaitingScrollRestore && target === 0 && window.scrollY > window.innerHeight;
-      const max = scrollRange();
-      target = max > 0 ? clamp01(window.scrollY / max) : 0;
+      target = scrollProgress();
       if (scrollRestored) {
-        cur = target;
+        progress = target;
         dirty = true;
       }
     };
+
     let trackHeight = document.documentElement.scrollHeight;
     const handleResize = () => {
       const lastStageHeight = stageBox.height;
       const lastTrackHeight = trackHeight;
       stageBox = root.getBoundingClientRect();
       trackHeight = document.documentElement.scrollHeight;
-      layout = null;
-      dirty = true;
+      redoLayout();
       if (target > 0 && stageBox.height !== lastStageHeight && trackHeight !== lastTrackHeight) {
         window.scrollTo(0, target * scrollRange());
         heldY = window.scrollY;
       }
       handleScroll();
     };
-    const observer = new ResizeObserver(handleResize);
-    [root, ...captions, hint].forEach((el) => observer.observe(el));
 
     // The focus a browser restores when the window comes back
-    let restoring: Element | null = null;
+    let focusBeforeBlur: Element | null = null;
     const handleBlur = () => {
-      restoring = document.activeElement;
+      focusBeforeBlur = document.activeElement;
     };
     const handleFocusIn = (event: FocusEvent) => {
       const focused = event.target;
-      const restored = focused === restoring;
-      restoring = null;
-      if (restored || !(focused instanceof Element) || !focused.matches(':focus-visible')) return;
-      const i = captions.findIndex((caption) => caption.contains(focused));
-      if (i < 0) return;
+      const focusRestored = focused === focusBeforeBlur;
+      focusBeforeBlur = null;
+      if (focusRestored || !(focused instanceof Element) || !focused.matches(':focus-visible')) return;
+      const stage = captions.findIndex((caption) => caption.contains(focused));
+      if (stage < 0) return;
       awaitingScrollRestore = false;
-      window.scrollTo(0, (scrollRange() * i) / LAST_STAGE);
+      window.scrollTo(0, (scrollRange() * stage) / LAST_STAGE);
     };
-    root.addEventListener('focusin', handleFocusIn);
-    window.addEventListener('blur', handleBlur);
 
-    let boil: ReturnType<typeof setInterval> | undefined;
-    if (!reducedMotion) {
-      boil = setInterval(() => {
-        jitter = makeJitter();
-        dirty = true;
-      }, BOIL_MS);
-    }
-
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    window.addEventListener('resize', handleResize);
-    handleScroll();
-    // Start at the current position rather than easing up from stage 0, so a restarted engine (a
-    // reduced-motion change, a reload with a restored scroll) never replays the film.
-    cur = target;
     let restoreTimer: ReturnType<typeof setTimeout> | undefined;
     const handleLoad = () => {
       // WebKit can restore a reload's scroll after load
@@ -159,30 +150,36 @@ export function useNotebookFilm(rootRef: RefObject<HTMLElement>, reducedMotion: 
         awaitingScrollRestore = false;
       }, RESTORE_WAIT_MS);
     };
-    if (document.readyState === 'complete') handleLoad();
-    else window.addEventListener('load', handleLoad);
-    document.fonts.ready.then(() => {
-      layout = null;
-      dirty = true;
-    });
 
     const loop = () => {
-      raf = requestAnimationFrame(loop);
-      const moving = cur !== target;
-      if (moving) {
-        cur += (target - cur) * (reducedMotion ? 1 : EASE);
-        if (Math.abs(target - cur) < SETTLE_DISTANCE) cur = target;
-      }
-      if (moving || dirty) {
-        dirty = false;
-        paint(cur);
-      }
+      frame = requestAnimationFrame(loop);
+      if (progress === target && !dirty) return;
+      progress += (target - progress) * (reducedMotion ? 1 : EASE);
+      if (Math.abs(target - progress) < SETTLE_DISTANCE) progress = target;
+      dirty = false;
+      paint();
     };
+
+    const observer = new ResizeObserver(handleResize);
+    [root, ...captions, hint].forEach((el) => observer.observe(el));
+    const boil = reducedMotion
+      ? undefined
+      : setInterval(() => {
+          jitter = makeJitter();
+          dirty = true;
+        }, BOIL_MS);
+    root.addEventListener('focusin', handleFocusIn);
+    window.addEventListener('blur', handleBlur);
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('resize', handleResize);
+    if (document.readyState === 'complete') handleLoad();
+    else window.addEventListener('load', handleLoad);
+    document.fonts.ready.then(redoLayout);
     loop();
 
     return () => {
-      cancelAnimationFrame(raf);
-      if (boil) clearInterval(boil);
+      cancelAnimationFrame(frame);
+      clearInterval(boil);
       clearTimeout(restoreTimer);
       observer.disconnect();
       root.removeEventListener('focusin', handleFocusIn);
