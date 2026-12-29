@@ -13,7 +13,7 @@ const EMAIL = 'wilson.cui.wu@gmail.com';
 export const PROJECTS = {
   krawly: { label: 'krawly', href: 'https://krawly.dev' },
   typurr: { label: 'typurr', href: 'https://typurr.dev' },
-  wstack: { label: 'wstack', href: 'https://github.com/wu-wilson/wstack' },
+  parrot: { label: 'parrot', href: 'https://github.com/wu-wilson/parrot' },
 } satisfies Record<string, CaptionLink>;
 
 /** Work-history lines shown, stacked and dimmed, under the "work" caption. Newest first. */
