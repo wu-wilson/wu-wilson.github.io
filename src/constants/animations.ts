@@ -1,4 +1,3 @@
-export const SCROLL_LENGTH_VH = 800;
 export const EASE = 0.12;
 
 export const BOIL_MS = 160;

@@ -27,6 +27,7 @@
 
   body {
     @apply text-ink font-hand antialiased;
+    height: 800vh;
   }
 
   a {
