@@ -30,6 +30,10 @@
     height: 800vh;
   }
 
+  body:has(.fallback) {
+    height: auto;
+  }
+
   a {
     position: relative;
     color: rgb(var(--link));
