@@ -41,6 +41,12 @@
     white-space: nowrap;
   }
 
+  a::after {
+    content: '';
+    position: absolute;
+    inset: min(0px, 50% - var(--tap-size) / 2);
+  }
+
   a:hover {
     color: rgb(var(--link-hover));
   }

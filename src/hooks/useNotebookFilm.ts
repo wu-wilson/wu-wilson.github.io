@@ -216,7 +216,7 @@ export function useNotebookFilm(rootRef: RefObject<HTMLElement>, reducedMotion: 
 
       anns.forEach((g, i) => {
         const v = stageWindow(q, i);
-        g.style.clipPath = 'inset(-0.5em ' + ((1 - v) * 100).toFixed(2) + '% 0 0)';
+        g.style.clipPath = 'inset(-0.75em ' + ((1 - v) * 100).toFixed(2) + '% -0.75em 0)';
         g.style.pointerEvents = v > 0 ? 'auto' : 'none';
         g.style.top = landscape ? '50%' : Math.round(capTop) + 'px';
       });
