@@ -42,8 +42,9 @@ When checking a persistent fixture, test it against the **tallest caption** (sta
 ## Viewport & safe areas
 
 - `index.html` sets `viewport-fit=cover`; the paper stage fills notch/home-indicator insets.
-- `handleScroll`, `handleFocusIn`, and `handleResize` keep `window.innerHeight` — the scroll range (`scrollHeight − innerHeight`) is a document question, not a stage one. It is the one thing the window is still the right source for; layout is not.
-- The scroll track is sized in `vh` while the browser keeps `scrollY` in px, so a resize moves the story. A width change (rotating a phone, resizing a window sideways) scrolls to the same progress so the visitor keeps their place; a height-only change (browser chrome showing or hiding) only re-reads the progress, because scrolling mid-gesture would cut momentum short.
+- The engine's `scrollRange()` (`scrollHeight − innerHeight`) keeps `window.innerHeight` — how far the page scrolls is a document question, not a stage one. It is the one thing the window is still the right source for; layout is not.
+- The scroll track is sized in `vh` while the browser keeps `scrollY` in px, so a resize can move the story. When the stage's height and the track's length both change (going fullscreen, docking devtools at the bottom, rotating a phone), `handleResize` scrolls to the same progress so the visitor keeps their place. `heldY`, the `scrollY` it lands on, keeps that progress until they scroll, rather than reading it back from `scrollY`: browsers round it, and over a slow drag of the window's edge the rounding adds up.
+- If only one of the two changes, `handleResize` must not scroll. A phone's browser bars change the stage's height but not `vh`, and in some WebKit versions a `scrollTo` would stop a scroll in progress. The track's length changes alone when WebKit starts the engine before `index.css` has loaded, and scrolling then could undo the position a reload restores.
 - The stage is `position: fixed; inset: 0`, so its box tracks browser chrome as it shows/hides and the drawing follows. Do not swap the layout math to a fixed `vh` or to `window.inner*`.
 - `html { overflow-x: clip }` — the site only ever scrolls vertically; never allow horizontal overflow.
 
