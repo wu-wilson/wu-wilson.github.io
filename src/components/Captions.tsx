@@ -45,8 +45,8 @@ export const Captions: FC = () => (
 
     <div data-ann={3}>
       <span>
-        and <ScribbleLink href={PROJECTS.tallies.href} label={PROJECTS.tallies.label} />, a bill
-        splitter that turns receipts into shareable breakdowns.
+        and <ScribbleLink href={PROJECTS.wstack.href} label={PROJECTS.wstack.label} />, a claude
+        code plugin that repeats myself so i don't have to.
       </span>
     </div>
 
