@@ -2,7 +2,7 @@ import type { CSSProperties, FC } from 'react';
 
 import { ScribbleLink } from './ScribbleLink';
 
-import { CONTACT_LINKS, PROJECTS, WORK_HISTORY } from '../constants/content';
+import { CONTACT_LINKS, OPENING_LINE, PROJECTS, WORK_HISTORY } from '../constants/content';
 
 const subLineStyle: CSSProperties = { fontSize: '0.85em', color: 'rgb(var(--ink-soft))' };
 
@@ -18,7 +18,7 @@ const stackStyle: CSSProperties = {
 export const Captions: FC = () => (
   <>
     <div data-ann={0}>
-      <h1>hi, i'm wilson. i build things.</h1>
+      <h1>{OPENING_LINE}</h1>
     </div>
 
     <div data-ann={1}>

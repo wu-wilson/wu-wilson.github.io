@@ -4,6 +4,7 @@ interface LabelledLink {
 }
 
 const EMAIL = 'wilson.cui.wu@gmail.com';
+export const OPENING_LINE = "hi, i'm wilson. i build things.";
 
 export const PROJECTS = {
   krawly: { label: 'krawly', href: 'https://krawly.dev' },
