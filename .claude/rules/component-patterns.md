@@ -30,7 +30,7 @@ Component and hook files export exactly one thing, laid out in this order:
   - `data-s="0".."17"` — the 18 stroke paths (engine sets `d`, opacity, fill). Order **is** the contract: morphing is slot-for-slot across stages, so `data-s` index must equal the stroke's index in every `STAGES` entry.
   - `data-zoom` — the group the engine transforms to place/scale the drawing (also carries the paths' `stroke-width`).
   - `data-ann="0".."6"` — the seven captions (engine sets clip-path, pointer-events, position).
-  - `data-hint` — the scroll cue (engine sets opacity, top/bottom, and `--hint-stroke`, the arrow's ink weight in px). It takes no clicks, because once faded it still covers later captions' links.
+  - `data-hint` — the scroll cue (engine sets opacity, top/bottom, and `--hint-stroke`, the arrow's ink weight in px). Once faded it's still there, covering later captions' links, so it takes no clicks. All of it is `aria-hidden`, not just the arrow, or a screen reader would read "scroll" after the contact links.
 - If you add, rename, or remove a `data-*`, update the corresponding section of `useNotebookFilm`. Keep the SVG paths in document order 0→17 so `querySelectorAll('[data-s]')` indexes line up with `STAGES`.
 
 ## Content & data
