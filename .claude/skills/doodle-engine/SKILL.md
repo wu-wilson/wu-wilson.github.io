@@ -15,7 +15,7 @@ The site's motion is one idea: **scroll position → a normalized progress value
 
 ## The engine (`hooks/useNotebookFilm.ts`)
 
-- Progress: `p = scrollY / (scrollHeight − innerHeight)`, clamped. Eased each frame: `cur += (target − cur) · EASE` (0.12; 1 under reduced-motion), snapping within 0.00005.
+- Progress: `p = scrollY / (scrollHeight − innerHeight)`, clamped, except that a resize that changes the track's length keeps the earlier progress until the visitor scrolls (see `.claude/rules/responsive.md`). Eased each frame: `cur += (target − cur) · EASE` (0.12; 1 under reduced-motion), snapping within 0.00005.
 - **Timeline:** `q = p·6`, stage `k = min(5, floor(q))`. **Dwell** shapes local progress so each finished doodle holds: `f = smoothstep((q − k − 0.30) / 0.40)` — hold 30% each side, morph the middle 40%.
 - **Morph:** each stroke lerps point-by-point from `STAGES[k]` to `STAGES[k+1]` by its own progress `fs`. Strokes are staggered top to bottom (`MORPH_ORDER`, ranked by where each lands, or leaves from if it is parking): starts spread over `MORPH_STAGGER` (0.5) of the morph window, each stroke morphing over the rest, so a transition reads as the next doodle being drawn. The whole-morph `f` still moves the anchor.
 - **Boil (idle wobble):** every `BOIL_MS` (160) a fresh `NS×NP` grid of jitter in `[−1.75, +1.75]` is applied; scaled down for small strokes by the stroke's current extent (`jScale = min(1, lerp(extent(pa), extent(pb), fs)/110)`) and tapered to 0 at endpoints (`sin(π·i/(n−1))`) so joints stay joined. Skipped under reduced-motion.
