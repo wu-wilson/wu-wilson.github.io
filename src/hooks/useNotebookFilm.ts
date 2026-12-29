@@ -14,6 +14,7 @@ import {
   HINT_FADE,
   HINT_NUDGE_PX,
   MORPH_STAGGER,
+  RESTORE_WAIT_MS,
   REVEAL_HALF,
   REVEAL_RAMP,
   STROKE_WIDTH,
@@ -223,14 +224,15 @@ export function useNotebookFilm(rootRef: RefObject<HTMLElement>, reducedMotion: 
 
     const scrollRange = () => document.documentElement.scrollHeight - window.innerHeight;
     let heldY: number | null = null;
-    let awaitingRestore = true;
+    let awaitingScrollRestore = true;
     const handleScroll = () => {
       if (window.scrollY === heldY) return;
       heldY = null;
-      const restored = awaitingRestore && target === 0 && window.scrollY > window.innerHeight;
+      const scrollRestored =
+        awaitingScrollRestore && target === 0 && window.scrollY > window.innerHeight;
       const max = scrollRange();
       target = max > 0 ? clamp01(window.scrollY / max) : 0;
-      if (restored) {
+      if (scrollRestored) {
         cur = target;
         dirty = true;
       }
@@ -264,7 +266,7 @@ export function useNotebookFilm(rootRef: RefObject<HTMLElement>, reducedMotion: 
       if (restored || !(focused instanceof Element) || !focused.matches(':focus-visible')) return;
       const i = anns.findIndex((g) => g.contains(focused));
       if (i < 0) return;
-      awaitingRestore = false;
+      awaitingScrollRestore = false;
       window.scrollTo(0, (scrollRange() * i) / (STAGES.length - 1));
     };
     root.addEventListener('focusin', handleFocusIn);
@@ -286,11 +288,11 @@ export function useNotebookFilm(rootRef: RefObject<HTMLElement>, reducedMotion: 
     cur = target;
     let restoreTimer: ReturnType<typeof setTimeout> | undefined;
     const handleLoad = () => {
-      // WebKit can restore a reload's scroll just after load
+      // WebKit can restore a reload's scroll after load
       restoreTimer = setTimeout(() => {
         handleScroll();
-        awaitingRestore = false;
-      });
+        awaitingScrollRestore = false;
+      }, RESTORE_WAIT_MS);
     };
     if (document.readyState === 'complete') handleLoad();
     else window.addEventListener('load', handleLoad);
