@@ -102,6 +102,7 @@
     display: flex;
     justify-content: center;
     text-align: center;
+    text-wrap: balance;
     font-size: clamp(15px, min(2.2vw, 3.5vh), 24px);
     line-height: 1.7;
     padding-bottom: 0.45em;
