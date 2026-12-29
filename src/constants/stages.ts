@@ -1,13 +1,8 @@
-/** The seven doodles, their centres and their fills: hand-placed, the geometry's one source of truth. */
-
 import { arc, box, circle, collapse as C, ell, poly, seg } from '../lib/doodle';
 
 import type { Point, Stage } from '../types/doodle';
 
-/** The seven doodles in scroll order, `NS` strokes each, morphing stroke-for-stroke. */
 export const STAGES: Stage[] = [
-  // Slot `i` is one pen stroke's identity, not a feature: slot 5 is an arm in stage 0, the tie in
-  // stage 4 and steam in stage 5. Slots a stage doesn't need park at a collapse point.
   // 0 — stick figure raising a hammer
   [
     circle(766, 369, 65), ell(746, 353, 3.4, 5.6), ell(786, 353, 3.4, 5.6),
@@ -85,10 +80,8 @@ export const STAGES: Stage[] = [
   ],
 ];
 
-/** Each stage's hand-tuned visual centre, which the engine pins to the drawing band's centre. */
 export const ANCHORS: Point[] = [
   [810, 498], [800, 400], [800, 440], [798, 454], [815, 498], [818, 424], [801, 414],
 ];
 
-/** The slots each stage fills with ink: the eyes (1, 2), the tie (5, 15) and the coffee (2). */
 export const FILLS: number[][] = [[1, 2], [], [1, 2], [1], [1, 2, 5, 15], [2], []];

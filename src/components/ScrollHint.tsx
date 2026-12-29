@@ -1,6 +1,5 @@
 import type { CSSProperties, FC } from 'react';
 
-/** The hint's base style; the engine drives its `opacity`, `top`, `bottom` and `--hint-stroke`. */
 const hintStyle: CSSProperties = {
   position: 'absolute',
   left: '50%',
@@ -10,18 +9,11 @@ const hintStyle: CSSProperties = {
   alignItems: 'center',
   gap: 2,
   fontSize: 14,
-  // Hidden until the engine shows it, so a load partway through the story never flashes it.
   opacity: 0,
   transition: 'opacity .5s',
-  // A cue, not a control: once faded it stays in place over the later captions.
   pointerEvents: 'none',
 };
 
-/**
- * The "scroll" cue and its hand-drawn arrow, shown at the top of the story and faded out by the engine.
- * @returns The hint, its arrow nudging on the `.hint-arrow` CSS loop, the one motion the engine
- *   doesn't drive
- */
 export const ScrollHint: FC = () => (
   <div data-hint style={hintStyle}>
     <span>scroll</span>

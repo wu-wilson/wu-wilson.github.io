@@ -12,10 +12,10 @@ Component and hook files export exactly one thing, laid out in this order:
 
 1. Imports
 2. Module constants and helpers the export reads (style objects, `MORPH_ORDER`, `stageWindow`) — above, not below, so the export reads top-down
-3. Props interface (with JSDoc on non-obvious props)
-4. The exported component or hook (with JSDoc above)
+3. Props interface
+4. The exported component or hook
 
-`constants/`, `lib/`, and `types/` files are flat collections instead — many small named exports, each with its own docstring, and the file opening with a `/** … */` that frames what it is for.
+`constants/`, `lib/`, and `types/` files are flat collections instead — many small named exports.
 
 ## State vs. the engine
 
@@ -30,7 +30,7 @@ Component and hook files export exactly one thing, laid out in this order:
   - `data-s="0".."17"` — the 18 stroke paths (engine sets `d`, opacity, fill). Order **is** the contract: morphing is slot-for-slot across stages, so `data-s` index must equal the stroke's index in every `STAGES` entry.
   - `data-zoom` — the group the engine transforms to place/scale the drawing (also carries the paths' `stroke-width`).
   - `data-ann="0".."6"` — the seven captions (engine sets clip-path, pointer-events, position).
-  - `data-hint` — the scroll cue (engine sets opacity, top/bottom, and `--hint-stroke`, the arrow's ink weight in px).
+  - `data-hint` — the scroll cue (engine sets opacity, top/bottom, and `--hint-stroke`, the arrow's ink weight in px). It takes no clicks, because once faded it still covers later captions' links.
 - If you add, rename, or remove a `data-*`, update the corresponding section of `useNotebookFilm`. Keep the SVG paths in document order 0→17 so `querySelectorAll('[data-s]')` indexes line up with `STAGES`.
 
 ## Content & data
@@ -40,4 +40,4 @@ Component and hook files export exactly one thing, laid out in this order:
 
 ## Limits
 
-- Components stay small and single-purpose (`DoodleStage`, `Captions`, `ScrollHint`, `ResumeLink`, `ScribbleLink`, `Notebook`). The engine is the deliberate exception — one cohesive module, documented section by section. Don't split it or lift its per-frame work into React.
+- Components stay small and single-purpose (`DoodleStage`, `Captions`, `ScrollHint`, `ResumeLink`, `ScribbleLink`, `Notebook`). The engine is the deliberate exception — one cohesive module, documented in the `doodle-engine` skill. Don't split it or lift its per-frame work into React.
