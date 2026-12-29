@@ -1,6 +1,6 @@
 import { arc, box, circle, collapse as C, ell, poly, seg } from '../lib/doodle';
 
-import type { Point, Stage } from '../types/doodle';
+import type { PerStage, Point, Stage } from '../types/doodle';
 
 const HAMMER_FIGURE: Stage = [
   circle(766, 369, 65), ell(746, 353, 3.4, 5.6), ell(786, 353, 3.4, 5.6),
@@ -77,7 +77,7 @@ const ENVELOPE: Stage = [
   C(800, 440), C(800, 440), C(800, 440), C(800, 440), C(800, 440), C(800, 440), C(800, 440), C(800, 440),
 ];
 
-export const STAGES: Stage[] = [
+export const STAGES: PerStage<Stage> = [
   HAMMER_FIGURE,
   SPIDER_WEB,
   KEYBOARD_CAT,
@@ -87,8 +87,8 @@ export const STAGES: Stage[] = [
   ENVELOPE,
 ];
 
-export const ANCHORS: Point[] = [
+export const ANCHORS: PerStage<Point> = [
   [810, 498], [800, 400], [800, 440], [798, 454], [815, 498], [818, 424], [801, 414],
 ];
 
-export const FILLS: number[][] = [[1, 2], [], [1, 2], [1], [1, 2, 5, 15], [2], []];
+export const FILLS: PerStage<number[]> = [[1, 2], [], [1, 2], [1], [1, 2, 5, 15], [2], []];
