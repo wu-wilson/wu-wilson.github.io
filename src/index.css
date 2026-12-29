@@ -16,6 +16,7 @@
   --link: 47 111 106;
   --link-hover: 31 79 75;
   --grid: 223 231 240;
+  --tap-size: 44px;
 }
 
 @layer base {
