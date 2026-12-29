@@ -100,7 +100,7 @@
       transform: translateY(0);
     }
     to {
-      transform: translateY(9px);
+      transform: translateY(var(--hint-nudge));
     }
   }
 

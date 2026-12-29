@@ -8,6 +8,7 @@ import {
   BOIL_MS,
   EASE,
   HINT_FADE,
+  HINT_NUDGE_PX,
   RESTORE_WAIT_MS,
   SETTLE_DISTANCE,
 } from '../constants/animations';
@@ -175,6 +176,7 @@ export function useNotebookFilm(rootRef: RefObject<HTMLElement>, reducedMotion: 
     if (document.readyState === 'complete') handleLoad();
     else window.addEventListener('load', handleLoad);
     document.fonts.ready.then(redoLayout);
+    hint.style.setProperty('--hint-nudge', `${HINT_NUDGE_PX}px`);
     loop();
 
     return () => {
