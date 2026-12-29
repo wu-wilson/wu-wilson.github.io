@@ -222,17 +222,24 @@ export function useNotebookFilm(rootRef: RefObject<HTMLElement>, reducedMotion: 
     };
 
     const scrollRange = () => document.documentElement.scrollHeight - window.innerHeight;
+    let heldY: number | null = null;
     const handleScroll = () => {
+      if (window.scrollY === heldY) return;
+      heldY = null;
       const max = scrollRange();
       target = max > 0 ? clamp01(window.scrollY / max) : 0;
     };
+    let trackH = document.documentElement.scrollHeight;
     const handleResize = () => {
-      const lastW = stageW;
+      const lastStageH = stageH;
+      const lastTrackH = trackH;
       measureStage();
+      trackH = document.documentElement.scrollHeight;
       measured = false;
       dirty = true;
-      if (stageW !== lastW) {
+      if (stageH !== lastStageH && trackH !== lastTrackH) {
         window.scrollTo(0, target * scrollRange());
+        heldY = window.scrollY;
       }
       handleScroll();
     };
