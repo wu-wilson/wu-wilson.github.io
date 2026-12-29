@@ -2,7 +2,6 @@ export const EASE = 0.12;
 export const SETTLE_DISTANCE = 0.00005;
 export const RESTORE_WAIT_MS = 1000;
 
-
 export const BOIL_MS = 160;
 export const BOIL_AMP = 3.5;
 export const BOIL_FULL_EXTENT = 110;

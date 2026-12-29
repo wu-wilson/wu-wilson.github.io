@@ -1,29 +1,22 @@
 import { useEffect, type RefObject } from 'react';
 
-import { clamp01, extent, isParked, lerp, NP, NS, smoothstep, strokePath } from '../lib/doodle';
+import { clamp01 } from '../lib/doodle';
+import { anchorAt, LAST_STAGE, makeJitter, stageReveal, strokeAt } from '../lib/film';
 
 import {
-  BOIL_AMP,
-  BOIL_FULL_EXTENT,
   BOIL_MS,
   CAPTION_GAP_PX,
   CAPTION_MIN_PX,
   DOODLE_MAX_PX,
   DOODLE_STAGE_SHARE,
   DOODLE_WORLD_SIZE,
-  DWELL_HOLD,
-  DWELL_MORPH,
   EASE,
-  FADE_SHARE,
   HINT_FADE,
   HINT_GAP_PX,
   HINT_MARGIN_PX,
   HINT_NUDGE_PX,
-  MORPH_STAGGER,
   PHONE_LANDSCAPE_MAX_HEIGHT,
   RESTORE_WAIT_MS,
-  REVEAL_HALF,
-  REVEAL_RAMP,
   SETTLE_DISTANCE,
   SIDE_DOODLE_CENTER,
   SIDE_DOODLE_HEIGHT_SHARE,
@@ -33,35 +26,6 @@ import {
   WORLD_HEIGHT,
   WORLD_WIDTH,
 } from '../constants/animations';
-import { ANCHORS, FILLS, STAGES, TIE_SLOTS, WORK_STAGE } from '../constants/stages';
-
-import type { Point } from '../types/doodle';
-
-const stageWindow = (q: number, i: number): number =>
-  clamp01((q - (i - REVEAL_HALF)) * REVEAL_RAMP) * clamp01((i + REVEAL_HALF - q) * REVEAL_RAMP);
-
-const meanY = (pts: Point[]): number => pts.reduce((sum, pt) => sum + pt[1], 0) / pts.length;
-
-const MORPH_ORDER: number[][] = STAGES.slice(0, -1).map((A, k) => {
-  const B = STAGES[k + 1];
-  const heights = A.map((pa, si) => meanY(isParked(B[si]) ? pa : B[si]));
-  const rank: number[] = [];
-  heights
-    .map((_, si) => si)
-    .sort((a, b) => heights[a] - heights[b])
-    .forEach((si, r) => {
-      rank[si] = r / (NS - 1);
-    });
-  return rank;
-});
-
-const makeJitter = (): Point[][] =>
-  Array.from({ length: NS }, () =>
-    Array.from({ length: NP }, (): Point => [
-      (Math.random() - 0.5) * BOIL_AMP,
-      (Math.random() - 0.5) * BOIL_AMP,
-    ])
-  );
 
 export function useNotebookFilm(rootRef: RefObject<HTMLElement>, reducedMotion: boolean): void {
   useEffect(() => {
@@ -104,11 +68,7 @@ export function useNotebookFilm(rootRef: RefObject<HTMLElement>, reducedMotion: 
     };
 
     const paint = (p: number) => {
-      const K = STAGES.length - 1;
-      const q = p * K;
-      const k = Math.min(K - 1, Math.floor(q));
-      const f = smoothstep((q - k - DWELL_HOLD) / DWELL_MORPH);
-      const staggerSpan = DWELL_MORPH * MORPH_STAGGER;
+      const position = p * LAST_STAGE;
 
       // Two fixed screen bands per stage — drawing on top, caption below — so the caption
       // top sits at the same height for every stage. Phone landscape splits left/right instead.
@@ -155,10 +115,7 @@ export function useNotebookFilm(rootRef: RefObject<HTMLElement>, reducedMotion: 
       const drawCY = unitTop + D / 2;
       const capTop = unitTop + D + gap;
 
-      const aA = ANCHORS[k];
-      const aB = ANCHORS[k + 1];
-      const acx = lerp(aA[0], aB[0], f);
-      const acy = lerp(aA[1], aB[1], f);
+      const [acx, acy] = anchorAt(position);
       const vbx = WORLD_WIDTH / 2 + (drawCX - stageW / 2) / kSlice;
       const vby = WORLD_HEIGHT / 2 + (drawCY - stageH / 2) / kSlice;
       zoom.setAttribute(
@@ -182,52 +139,16 @@ export function useNotebookFilm(rootRef: RefObject<HTMLElement>, reducedMotion: 
           ) + 'px';
       }
 
-      const wWork = stageWindow(q, WORK_STAGE);
-
-      const A = STAGES[k];
-      const B = STAGES[k + 1];
-      paths.forEach((path, si) => {
-        const pa = A[si];
-        const pb = B[si];
-        const j = jitter[si];
-        const fs = smoothstep(
-          (q - k - DWELL_HOLD - staggerSpan * MORPH_ORDER[k][si]) / (DWELL_MORPH - staggerSpan)
-        );
-        const leaving = Math.max(0, 1 - fs / FADE_SHARE);
-        const arriving = clamp01((fs - (1 - FADE_SHARE)) / FADE_SHARE);
-
-        const jScale = Math.min(1, lerp(extent(pa), extent(pb), fs) / BOIL_FULL_EXTENT);
-
-        const pts = pa.map((pt, i): Point => {
-          const taper = Math.sin((Math.PI * i) / (pa.length - 1));
-          return [
-            lerp(pt[0], pb[i][0], fs) + j[i][0] * jScale * taper,
-            lerp(pt[1], pb[i][1], fs) + j[i][1] * jScale * taper,
-          ];
-        });
-
-        let op = 1;
-        if (isParked(pa) && isParked(pb)) op = 0;
-        else if (isParked(pb)) op = leaving;
-        else if (isParked(pa)) op = arriving;
-        else {
-          const ext = extent(pts);
-          if (ext < 2.5) op = Math.max(0, (ext - 0.5) / 2);
-        }
-        path.style.opacity = String(op);
-
-        const sharp = TIE_SLOTS.includes(si) && wWork > 0.5;
-        path.setAttribute('d', strokePath(pts, sharp));
-
-        const fillA = FILLS[k].includes(si);
-        const fillB = FILLS[k + 1].includes(si);
-        const fill = fillA && fillB ? 1 : fillA ? leaving : fillB ? arriving : 0;
+      paths.forEach((path, slot) => {
+        const { d, opacity, fill } = strokeAt(position, slot, jitter[slot]);
+        path.setAttribute('d', d);
+        path.style.opacity = String(opacity);
         path.style.fill = fill > 0.01 ? 'currentColor' : 'none';
         path.style.fillOpacity = fill.toFixed(3);
       });
 
       anns.forEach((g, i) => {
-        const v = stageWindow(q, i);
+        const v = stageReveal(position, i);
         g.style.clipPath = 'inset(-0.75em ' + ((1 - v) * 100).toFixed(2) + '% -0.75em 0)';
         g.style.pointerEvents = v > 0 ? 'auto' : 'none';
         g.style.top = landscape ? '50%' : Math.round(capTop) + 'px';
@@ -279,7 +200,7 @@ export function useNotebookFilm(rootRef: RefObject<HTMLElement>, reducedMotion: 
       const i = anns.findIndex((g) => g.contains(focused));
       if (i < 0) return;
       awaitingScrollRestore = false;
-      window.scrollTo(0, (scrollRange() * i) / (STAGES.length - 1));
+      window.scrollTo(0, (scrollRange() * i) / LAST_STAGE);
     };
     root.addEventListener('focusin', handleFocusIn);
     window.addEventListener('blur', handleBlur);
