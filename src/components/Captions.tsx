@@ -4,13 +4,10 @@ import { ScribbleLink } from './ScribbleLink';
 
 import { CONTACT_LINKS, OPENING_LINE, PROJECTS, WORK_HISTORY } from '../constants/content';
 
-/** A dimmed `.85em` sub-line for the work-history entries. */
 const subLineStyle: CSSProperties = { fontSize: '0.85em', color: 'rgb(var(--ink-soft))' };
 
-/** A `.85em` contact link, its taller line keeping each stacked link a 24px tap target on a phone. */
 const linkSubStyle: CSSProperties = { fontSize: '0.85em', lineHeight: 2 };
 
-/** Column wrapper for the multi-line captions (work, contact). */
 const stackStyle: CSSProperties = {
   display: 'flex',
   flexDirection: 'column',
@@ -18,14 +15,9 @@ const stackStyle: CSSProperties = {
   gap: 2,
 };
 
-/**
- * The seven captions in scroll order, tagged `data-ann={i}` for the engine to place and wipe in.
- * @returns The caption layer
- */
 export const Captions: FC = () => (
   <>
     <div data-ann={0}>
-      {/* The page's heading, which Tailwind's preflight strips to a plain caption. */}
       <h1>{OPENING_LINE}</h1>
     </div>
 

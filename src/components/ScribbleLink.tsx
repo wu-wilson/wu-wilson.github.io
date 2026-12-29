@@ -1,22 +1,12 @@
 import type { CSSProperties, FC } from 'react';
 
-/** Props for {@link ScribbleLink}. */
 interface ScribbleLinkProps {
-  /** Destination; anything but a `mailto:` link opens in a new tab. */
   href: string;
-  /** The link's text. */
   label: string;
-  /** Layout class for a link placed outside a caption (the corner resume link). */
   className?: string;
-  /** Inline style, e.g. the contact links' smaller size. */
   style?: CSSProperties;
 }
 
-/**
- * A link with the page's hand-drawn underline, so it reads as a link by its mark, not only its teal.
- * @param props - Destination, text, and an optional layout class and style
- * @returns The link, its text and underline sharing `currentColor` so both darken on hover
- */
 export const ScribbleLink: FC<ScribbleLinkProps> = ({ href, label, className, style }) => {
   const opensNewTab = !href.startsWith('mailto:');
   return (
