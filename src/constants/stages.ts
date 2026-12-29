@@ -92,3 +92,6 @@ export const ANCHORS: PerStage<Point> = [
 ];
 
 export const FILLS: PerStage<number[]> = [[1, 2], [], [1, 2], [1], [1, 2, 5, 15], [2], []];
+
+export const WORK_STAGE = STAGES.indexOf(BRIEFCASE_FIGURE);
+export const TIE_SLOTS = [5, 15];

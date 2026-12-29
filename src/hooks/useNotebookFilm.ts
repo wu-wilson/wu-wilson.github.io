@@ -1,25 +1,39 @@
 import { useEffect, type RefObject } from 'react';
 
-import { clamp01, extent, NP, NS, smoothstep, strokePath } from '../lib/doodle';
+import { clamp01, extent, isParked, lerp, NP, NS, smoothstep, strokePath } from '../lib/doodle';
 
 import {
   BOIL_AMP,
+  BOIL_FULL_EXTENT,
   BOIL_MS,
-  CAP_GAP,
+  CAPTION_GAP_PX,
+  CAPTION_MIN_PX,
   DOODLE_MAX_PX,
+  DOODLE_STAGE_SHARE,
   DOODLE_WORLD_SIZE,
   DWELL_HOLD,
   DWELL_MORPH,
   EASE,
+  FADE_SHARE,
   HINT_FADE,
+  HINT_GAP_PX,
+  HINT_MARGIN_PX,
   HINT_NUDGE_PX,
   MORPH_STAGGER,
+  PHONE_LANDSCAPE_MAX_HEIGHT,
   RESTORE_WAIT_MS,
   REVEAL_HALF,
   REVEAL_RAMP,
+  SETTLE_DISTANCE,
+  SIDE_DOODLE_CENTER,
+  SIDE_DOODLE_HEIGHT_SHARE,
+  SIDE_DOODLE_WIDTH_SHARE,
+  STAGE_MARGIN_PX,
   STROKE_WIDTH,
+  WORLD_HEIGHT,
+  WORLD_WIDTH,
 } from '../constants/animations';
-import { ANCHORS, FILLS, STAGES } from '../constants/stages';
+import { ANCHORS, FILLS, STAGES, TIE_SLOTS, WORK_STAGE } from '../constants/stages';
 
 import type { Point } from '../types/doodle';
 
@@ -30,7 +44,7 @@ const meanY = (pts: Point[]): number => pts.reduce((sum, pt) => sum + pt[1], 0) 
 
 const MORPH_ORDER: number[][] = STAGES.slice(0, -1).map((A, k) => {
   const B = STAGES[k + 1];
-  const heights = A.map((pa, si) => meanY(extent(B[si]) < 6 ? pa : B[si]));
+  const heights = A.map((pa, si) => meanY(isParked(B[si]) ? pa : B[si]));
   const rank: number[] = [];
   heights
     .map((_, si) => si)
@@ -99,8 +113,8 @@ export function useNotebookFilm(rootRef: RefObject<HTMLElement>, reducedMotion: 
       // Two fixed screen bands per stage — drawing on top, caption below — so the caption
       // top sits at the same height for every stage. Phone landscape splits left/right instead.
       // 1600×900 mirrors DoodleStage's viewBox; 800/450 further down are its centre.
-      const kSlice = Math.max(stageW / 1600, stageH / 900);
-      const shortLandscape = stageH < 480 && stageW > stageH;
+      const kSlice = Math.max(stageW / WORLD_WIDTH, stageH / WORLD_HEIGHT);
+      const shortLandscape = stageH < PHONE_LANDSCAPE_MAX_HEIGHT && stageW > stageH;
 
       // Measure once, and again after a resize or the font load, each layout's caption column
       // applied first so a caption is never measured at another layout's width: the tallest
@@ -114,7 +128,7 @@ export function useNotebookFilm(rootRef: RefObject<HTMLElement>, reducedMotion: 
         }
         setColumn(false);
         const capHeights = anns.map((g) => g.offsetHeight);
-        capH = Math.max(60, ...capHeights);
+        capH = Math.max(CAPTION_MIN_PX, ...capHeights);
         openingCapH = capHeights[0];
         hintH = hint.offsetHeight;
       }
@@ -123,26 +137,30 @@ export function useNotebookFilm(rootRef: RefObject<HTMLElement>, reducedMotion: 
 
       const capBand = landscape ? 0 : capH;
       const D = landscape
-        ? Math.min(0.78 * stageH, 0.42 * stageW)
+        ? Math.min(SIDE_DOODLE_HEIGHT_SHARE * stageH, SIDE_DOODLE_WIDTH_SHARE * stageW)
         : Math.max(
             0,
-            Math.min(0.65 * Math.min(stageW, stageH), DOODLE_MAX_PX, stageH - 44 - CAP_GAP - capBand)
+            Math.min(
+              DOODLE_STAGE_SHARE * Math.min(stageW, stageH),
+              DOODLE_MAX_PX,
+              stageH - 2 * STAGE_MARGIN_PX - CAPTION_GAP_PX - capBand
+            )
           );
-      const gap = D > 0 ? CAP_GAP : 0;
+      const gap = D > 0 ? CAPTION_GAP_PX : 0;
       const s = D / (DOODLE_WORLD_SIZE * kSlice);
       const unitTop = landscape
         ? (stageH - D) / 2
-        : Math.max(22, (stageH - (D + gap + capBand)) / 2);
-      const drawCX = landscape ? 0.3 * stageW : stageW / 2;
+        : Math.max(STAGE_MARGIN_PX, (stageH - (D + gap + capBand)) / 2);
+      const drawCX = landscape ? SIDE_DOODLE_CENTER * stageW : stageW / 2;
       const drawCY = unitTop + D / 2;
       const capTop = unitTop + D + gap;
 
       const aA = ANCHORS[k];
       const aB = ANCHORS[k + 1];
-      const acx = aA[0] + (aB[0] - aA[0]) * f;
-      const acy = aA[1] + (aB[1] - aA[1]) * f;
-      const vbx = 800 + (drawCX - stageW / 2) / kSlice;
-      const vby = 450 + (drawCY - stageH / 2) / kSlice;
+      const acx = lerp(aA[0], aB[0], f);
+      const acy = lerp(aA[1], aB[1], f);
+      const vbx = WORLD_WIDTH / 2 + (drawCX - stageW / 2) / kSlice;
+      const vby = WORLD_HEIGHT / 2 + (drawCY - stageH / 2) / kSlice;
       zoom.setAttribute(
         'transform',
         'translate(' + (vbx - acx * s).toFixed(1) + ' ' + (vby - acy * s).toFixed(1) + ') scale(' + s.toFixed(4) + ')'
@@ -160,11 +178,11 @@ export function useNotebookFilm(rootRef: RefObject<HTMLElement>, reducedMotion: 
         hint.style.bottom = 'auto';
         hint.style.top =
           Math.round(
-            Math.min(capTop + openingCapH + 18, stageH - hintH - HINT_NUDGE_PX - 8)
+            Math.min(capTop + openingCapH + HINT_GAP_PX, stageH - hintH - HINT_NUDGE_PX - HINT_MARGIN_PX)
           ) + 'px';
       }
 
-      const wWork = stageWindow(q, 4);
+      const wWork = stageWindow(q, WORK_STAGE);
 
       const A = STAGES[k];
       const B = STAGES[k + 1];
@@ -175,36 +193,30 @@ export function useNotebookFilm(rootRef: RefObject<HTMLElement>, reducedMotion: 
         const fs = smoothstep(
           (q - k - DWELL_HOLD - staggerSpan * MORPH_ORDER[k][si]) / (DWELL_MORPH - staggerSpan)
         );
-        const leaving = Math.max(0, 1 - fs / 0.2);
-        const arriving = clamp01((fs - 0.8) / 0.2);
+        const leaving = Math.max(0, 1 - fs / FADE_SHARE);
+        const arriving = clamp01((fs - (1 - FADE_SHARE)) / FADE_SHARE);
 
-        // The stroke's current extent scales the boil down for small features (eyes, dots);
-        // comparing source to target detects strokes collapsing to — or growing from — a park
-        // point.
-        const extA = extent(pa);
-        const extB = extent(pb);
-        const jScale = Math.min(1, (extA + (extB - extA) * fs) / 110);
+        const jScale = Math.min(1, lerp(extent(pa), extent(pb), fs) / BOIL_FULL_EXTENT);
 
         const pts = pa.map((pt, i): Point => {
           const taper = Math.sin((Math.PI * i) / (pa.length - 1));
           return [
-            pt[0] + (pb[i][0] - pt[0]) * fs + j[i][0] * jScale * taper,
-            pt[1] + (pb[i][1] - pt[1]) * fs + j[i][1] * jScale * taper,
+            lerp(pt[0], pb[i][0], fs) + j[i][0] * jScale * taper,
+            lerp(pt[1], pb[i][1], fs) + j[i][1] * jScale * taper,
           ];
         });
 
         let op = 1;
-        if (extA < 6 && extB < 6) op = 0;
-        else if (extB < 6) op = leaving;
-        else if (extA < 6) op = arriving;
+        if (isParked(pa) && isParked(pb)) op = 0;
+        else if (isParked(pb)) op = leaving;
+        else if (isParked(pa)) op = arriving;
         else {
           const ext = extent(pts);
           if (ext < 2.5) op = Math.max(0, (ext - 0.5) / 2);
         }
         path.style.opacity = String(op);
 
-        // The tie (slots 5, 15) renders sharp only while the work stage is on screen.
-        const sharp = (si === 5 || si === 15) && wWork > 0.5;
+        const sharp = TIE_SLOTS.includes(si) && wWork > 0.5;
         path.setAttribute('d', strokePath(pts, sharp));
 
         const fillA = FILLS[k].includes(si);
@@ -306,7 +318,7 @@ export function useNotebookFilm(rootRef: RefObject<HTMLElement>, reducedMotion: 
       const moving = cur !== target;
       if (moving) {
         cur += (target - cur) * (reducedMotion ? 1 : EASE);
-        if (Math.abs(target - cur) < 0.00005) cur = target;
+        if (Math.abs(target - cur) < SETTLE_DISTANCE) cur = target;
       }
       if (moving || dirty) {
         dirty = false;
