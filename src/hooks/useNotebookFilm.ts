@@ -25,16 +25,11 @@ import type { Point } from '../types/doodle';
 const stageWindow = (q: number, i: number): number =>
   clamp01((q - (i - REVEAL_HALF)) * REVEAL_RAMP) * clamp01((i + REVEAL_HALF - q) * REVEAL_RAMP);
 
-/**
- * A stroke's mean height: where it sits, top to bottom.
- * @param pts - The stroke's points in world coords
- * @returns The points' mean y
- */
-const midY = (pts: Point[]): number => pts.reduce((sum, pt) => sum + pt[1], 0) / pts.length;
+const meanY = (pts: Point[]): number => pts.reduce((sum, pt) => sum + pt[1], 0) / pts.length;
 
 const MORPH_ORDER: number[][] = STAGES.slice(0, -1).map((A, k) => {
   const B = STAGES[k + 1];
-  const heights = A.map((pa, si) => midY(extent(B[si]) < 6 ? pa : B[si]));
+  const heights = A.map((pa, si) => meanY(extent(B[si]) < 6 ? pa : B[si]));
   const rank: number[] = [];
   heights
     .map((_, si) => si)
@@ -104,7 +99,7 @@ export function useNotebookFilm(rootRef: RefObject<HTMLElement>, reducedMotion: 
       // top sits at the same height for every stage. Phone landscape splits left/right instead.
       // 1600×900 mirrors DoodleStage's viewBox; 800/450 further down are its centre.
       const kSlice = Math.max(stageW / 1600, stageH / 900);
-      const wide = stageH < 480 && stageW > stageH;
+      const shortLandscape = stageH < 480 && stageW > stageH;
 
       // Measure once, and again after a resize or the font load, each layout's caption column
       // applied first so a caption is never measured at another layout's width: the tallest
@@ -112,7 +107,7 @@ export function useNotebookFilm(rootRef: RefObject<HTMLElement>, reducedMotion: 
       // phone-landscape stage, the tallest caption in the side column.
       if (!measured) {
         measured = true;
-        if (wide) {
+        if (shortLandscape) {
           setColumn(true);
           sideCapH = Math.max(...anns.map((g) => g.offsetHeight));
         }
@@ -122,9 +117,7 @@ export function useNotebookFilm(rootRef: RefObject<HTMLElement>, reducedMotion: 
         openingCapH = capHeights[0];
         hintH = hint.offsetHeight;
       }
-      // Phone landscape puts the captions in a column beside the drawing, unless that column is
-      // too narrow to hold them (a zoomed-in page); the stacked layout then takes over.
-      const landscape = wide && sideCapH <= stageH;
+      const landscape = shortLandscape && sideCapH <= stageH;
       setColumn(landscape);
 
       const capBand = landscape ? 0 : capH;
@@ -192,11 +185,10 @@ export function useNotebookFilm(rootRef: RefObject<HTMLElement>, reducedMotion: 
         const jScale = Math.min(1, (extA + (extB - extA) * fs) / 110);
 
         const pts = pa.map((pt, i): Point => {
-          // Taper boil to zero at stroke endpoints so joints stay connected.
-          const env = Math.sin((Math.PI * i) / (pa.length - 1));
+          const taper = Math.sin((Math.PI * i) / (pa.length - 1));
           return [
-            pt[0] + (pb[i][0] - pt[0]) * fs + j[i][0] * jScale * env,
-            pt[1] + (pb[i][1] - pt[1]) * fs + j[i][1] * jScale * env,
+            pt[0] + (pb[i][0] - pt[0]) * fs + j[i][0] * jScale * taper,
+            pt[1] + (pb[i][1] - pt[1]) * fs + j[i][1] * jScale * taper,
           ];
         });
 

@@ -1,5 +1,4 @@
-/** A labelled link rendered on the page — inside a caption, or the corner resume link. */
-interface CaptionLink {
+interface LabelledLink {
   label: string;
   href: string;
 }
@@ -10,7 +9,7 @@ export const PROJECTS = {
   krawly: { label: 'krawly', href: 'https://krawly.dev' },
   typurr: { label: 'typurr', href: 'https://typurr.dev' },
   parrot: { label: 'parrot', href: 'https://github.com/wu-wilson/parrot' },
-} satisfies Record<string, CaptionLink>;
+} satisfies Record<string, LabelledLink>;
 
 export const WORK_HISTORY: string[] = [
   '2026 capital one, senior associate swe',
@@ -20,10 +19,10 @@ export const WORK_HISTORY: string[] = [
   '2021 sikka software, swe intern',
 ];
 
-export const CONTACT_LINKS: CaptionLink[] = [
+export const CONTACT_LINKS: LabelledLink[] = [
   { label: EMAIL, href: `mailto:${EMAIL}` },
   { label: 'github.com/wu-wilson', href: 'https://github.com/wu-wilson' },
   { label: 'linkedin.com/in/wils-wu', href: 'https://www.linkedin.com/in/wils-wu' },
 ];
 
-export const RESUME: CaptionLink = { label: 'resume', href: '/resume.pdf' };
+export const RESUME: LabelledLink = { label: 'resume', href: '/resume.pdf' };

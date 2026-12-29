@@ -9,19 +9,9 @@ export const seg = (x1: number, y1: number, x2: number, y2: number): Stroke =>
     y1 + ((y2 - y1) * i) / (NP - 1),
   ]);
 
-/**
- * An elliptical arc sampled into `NP` points, running clockwise from one angle to another.
- * @param cx - Centre x
- * @param cy - Centre y
- * @param rx - Horizontal radius
- * @param ry - Vertical radius
- * @param from - Start angle in degrees, 0 pointing right and 90 down
- * @param to - End angle in degrees, past `from`
- * @returns The stroke's `NP` points
- */
-export const arc = (cx: number, cy: number, rx: number, ry: number, from: number, to: number): Stroke =>
+export const arc = (cx: number, cy: number, rx: number, ry: number, fromDeg: number, toDeg: number): Stroke =>
   Array.from({ length: NP }, (_, i): Point => {
-    const a = ((from + ((to - from) * i) / (NP - 1)) * Math.PI) / 180;
+    const a = ((fromDeg + ((toDeg - fromDeg) * i) / (NP - 1)) * Math.PI) / 180;
     return [cx + rx * Math.cos(a), cy + ry * Math.sin(a)];
   });
 
