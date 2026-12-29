@@ -2,6 +2,9 @@
 paths:
   - "src/**/*.ts"
   - "src/**/*.tsx"
+  - "src/**/*.css"
+  - "tailwind.config.js"
+  - "vite.config.ts"
 ---
 
 # Code Style
@@ -14,7 +17,7 @@ paths:
 
 ## Comments
 
-- No comments or docstrings: nothing outside this repo calls this code. The one exception is a quirk forced by a browser or library, in as few words as it needs. Any other reason goes in these docs.
+- No comments or docstrings: nothing outside this repo calls this code. The exceptions are a quirk forced by a browser or library, checked and in as few words as it needs, and a link to the issue or spec behind a limit the code can't show. For anything else, change the code until it shows the reason; only what it can't show goes in these docs.
 
 ## Imports
 
