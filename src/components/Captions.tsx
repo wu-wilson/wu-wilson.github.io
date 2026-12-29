@@ -45,7 +45,7 @@ export const Captions: FC = () => (
 
     <div data-ann={3}>
       <span>
-        and <ScribbleLink href={PROJECTS.wstack.href} label={PROJECTS.wstack.label} />, a claude
+        and <ScribbleLink href={PROJECTS.parrot.href} label={PROJECTS.parrot.label} />, a claude
         code plugin that repeats myself so i don't have to.
       </span>
     </div>
