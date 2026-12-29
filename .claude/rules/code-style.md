@@ -13,7 +13,7 @@ paths:
 
 - Strict mode enabled. No `any` — use `unknown` with narrowing. No `as` casts unless genuinely unavoidable (the engine's `querySelector<T>` generics and annotated map callbacks carry types instead). Prefer `interface` for object shapes, `type` for unions.
 - Functional components: `const` arrow functions typed `FC`. Only components that take props declare a `{ComponentName}Props` interface, directly above the component — most here take none.
-- Named exports only — no default exports.
+- Named exports only — no default exports, except in the config files, whose tools expect one.
 
 ## Comments
 
