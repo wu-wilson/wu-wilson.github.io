@@ -38,15 +38,15 @@ export const Captions: FC = () => (
 
     <div data-ann={2}>
       <span>
-        then came <ScribbleLink href={PROJECTS.tallies.href} label={PROJECTS.tallies.label} />, a
-        bill splitter that turns receipts into shareable breakdowns.
+        then came <ScribbleLink href={PROJECTS.typurr.href} label={PROJECTS.typurr.label} />, a
+        typing test where you earn kibble to unlock cats.
       </span>
     </div>
 
     <div data-ann={3}>
       <span>
-        and <ScribbleLink href={PROJECTS.typurr.href} label={PROJECTS.typurr.label} />, a typing
-        test where you earn kibble to unlock cats.
+        and <ScribbleLink href={PROJECTS.wstack.href} label={PROJECTS.wstack.label} />, a claude
+        code plugin that repeats myself so i don't have to.
       </span>
     </div>
 

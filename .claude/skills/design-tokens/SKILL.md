@@ -45,7 +45,7 @@ Fluid `clamp()`s in `index.css` — there are no breakpoints, so these are the w
 
 - The doodle SVG: `stroke: currentColor`, inheriting the page's ink text colour, `stroke-width: 2.6` (`STROKE_WIDTH`), round caps/joins, `fill: none`. That is 2.6 **world** units — the group scale and the slice scale cancel, so on screen it renders at `STROKE_WIDTH × D / DOODLE_WORLD_SIZE` px, i.e. 2.6px only at the 500px cap and thinner as the drawing shrinks.
 - **One pen for the whole page.** The scroll arrow takes that same px value from `--hint-stroke` (engine-set) with `non-scaling-stroke`, floored at 1px so it survives a drawing shrunk away at high zoom; the link underlines (`ScribbleLink`) are a deliberate exception at a flat 1.6px, since they are subordinate chrome rather than part of the drawing.
-- The engine turns fills on for the slots `FILLS` lists, as `currentColor` with a `fill-opacity`: the tie (strokes 5, 15) fills solid ink during the work stage; the eyes (strokes 1, 2) fill during the stick-figure and cat stages; the coffee surface reuses an eye slot's fill during the coffee stage.
+- The engine turns fills on for the slots `FILLS` lists, as `currentColor` with a `fill-opacity`: the tie (strokes 5, 15) fills solid ink during the work stage; the eyes (strokes 1, 2) fill during the stick-figure and cat stages, and stroke 1 alone during the parrot stage; the coffee surface reuses an eye slot's fill during the coffee stage.
 
 ## Animation timing
 

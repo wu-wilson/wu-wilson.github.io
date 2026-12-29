@@ -12,8 +12,8 @@ const EMAIL = 'wilson.cui.wu@gmail.com';
 /** The three flagship projects, linked from their captions. */
 export const PROJECTS = {
   krawly: { label: 'krawly', href: 'https://krawly.dev' },
-  tallies: { label: 'tallies', href: 'https://tallies.dev' },
   typurr: { label: 'typurr', href: 'https://typurr.dev' },
+  wstack: { label: 'wstack', href: 'https://github.com/wu-wilson/wstack' },
 } satisfies Record<string, CaptionLink>;
 
 /** Work-history lines shown, stacked and dimmed, under the "work" caption. Newest first. */
