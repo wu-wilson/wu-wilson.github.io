@@ -141,6 +141,24 @@
     padding-bottom: 0.45em;
     clip-path: inset(0 100% 0 0);
   }
+
+  .fallback {
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    min-height: 100svh;
+    padding: 16px;
+    font-size: 20px;
+    line-height: max(2em, 44px);
+    text-align: center;
+  }
+
+  .fallback a {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
 }
 
 /* Reduced motion: the engine already drops the boil and progress easing; also drop the hint's
