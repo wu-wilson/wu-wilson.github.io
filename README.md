@@ -24,7 +24,7 @@
 
 - React 18 (TS)
 - Tailwind CSS v3
-- Vite 5
+- Vite 6
 - No animation libraries; everything is hand-rolled SVG + `requestAnimationFrame` (zero runtime deps beyond React)
 
 ## 🛠️ Local Setup
