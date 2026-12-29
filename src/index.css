@@ -126,7 +126,7 @@
     min-height: 100svh;
     padding: 16px;
     font-size: 20px;
-    line-height: max(2em, 44px);
+    line-height: max(2em, var(--tap-size));
     text-align: center;
   }
 
