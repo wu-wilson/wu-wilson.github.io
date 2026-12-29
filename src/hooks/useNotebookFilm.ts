@@ -221,8 +221,9 @@ export function useNotebookFilm(rootRef: RefObject<HTMLElement>, reducedMotion: 
       });
     };
 
+    const scrollRange = () => document.documentElement.scrollHeight - window.innerHeight;
     const handleScroll = () => {
-      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const max = scrollRange();
       target = max > 0 ? clamp01(window.scrollY / max) : 0;
     };
     const handleResize = () => {
@@ -231,7 +232,7 @@ export function useNotebookFilm(rootRef: RefObject<HTMLElement>, reducedMotion: 
       measured = false;
       dirty = true;
       if (stageW !== lastW) {
-        window.scrollTo(0, target * (document.documentElement.scrollHeight - window.innerHeight));
+        window.scrollTo(0, target * scrollRange());
       }
       handleScroll();
     };
@@ -250,8 +251,7 @@ export function useNotebookFilm(rootRef: RefObject<HTMLElement>, reducedMotion: 
       if (restored || !(focused instanceof Element) || !focused.matches(':focus-visible')) return;
       const i = anns.findIndex((g) => g.contains(focused));
       if (i < 0) return;
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      window.scrollTo(0, (max * i) / (STAGES.length - 1));
+      window.scrollTo(0, (scrollRange() * i) / (STAGES.length - 1));
     };
     root.addEventListener('focusin', handleFocusIn);
     window.addEventListener('blur', handleBlur);

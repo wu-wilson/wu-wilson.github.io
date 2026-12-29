@@ -42,7 +42,7 @@ When checking a persistent fixture, test it against the **tallest caption** (sta
 ## Viewport & safe areas
 
 - `index.html` sets `viewport-fit=cover`; the paper stage fills notch/home-indicator insets.
-- `handleScroll`, `handleFocusIn`, and `handleResize` keep `window.innerHeight` — the scroll range (`scrollHeight − innerHeight`) is a document question, not a stage one. It is the one thing the window is still the right source for; layout is not.
+- The engine's `scrollRange()` (`scrollHeight − innerHeight`) keeps `window.innerHeight` — how far the page scrolls is a document question, not a stage one. It is the one thing the window is still the right source for; layout is not.
 - The scroll track is sized in `vh` while the browser keeps `scrollY` in px, so a resize moves the story. A width change (rotating a phone, resizing a window sideways) scrolls to the same progress so the visitor keeps their place; a height-only change (browser chrome showing or hiding) only re-reads the progress, because scrolling mid-gesture would cut momentum short.
 - The stage is `position: fixed; inset: 0`, so its box tracks browser chrome as it shows/hides and the drawing follows. Do not swap the layout math to a fixed `vh` or to `window.inner*`.
 - `html { overflow-x: clip }` — the site only ever scrolls vertically; never allow horizontal overflow.
