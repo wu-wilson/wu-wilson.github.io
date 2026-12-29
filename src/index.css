@@ -49,11 +49,9 @@
     color: rgb(var(--ink));
   }
 
-  /* The ring is a box-shadow; the transparent outline is invisible here but is what forced-colors
-     modes (Windows contrast themes), which drop box-shadows, paint in a system colour instead. */
   *:focus-visible {
-    outline: 2px solid transparent;
-    box-shadow: 0 0 0 2px rgb(var(--link));
+    outline: 2px solid rgb(var(--link));
+    outline-offset: 0;
     border-radius: 2px;
   }
 }
