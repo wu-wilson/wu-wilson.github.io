@@ -9,7 +9,7 @@ paths:
 
 One implementation, made responsive by the engine's layout math — not by media queries or separate component trees. `useNotebookFilm` re-derives the layout on every repaint from the **stage's own measured box** (`stageW`/`stageH`), so it adapts continuously as the surface changes.
 
-**Measure the stage, never `window.innerWidth`/`innerHeight`.** The two diverge while mobile browser chrome animates — the window reports the visual viewport, the fixed stage keeps its own size — so window-derived layout paints the drawing into a surface it was not measured for, mis-sizing it and detaching it from the captions. A `ResizeObserver` on the stage re-measures and sets the dirty flag; `resize` is the fallback. It watches the captions and hint too, since text-only zoom resizes them without touching the stage. Rationale in the engine's own comment.
+**Measure the stage, never `window.innerWidth`/`innerHeight`.** The two diverge while mobile browser chrome animates — the window reports the visual viewport, the fixed stage keeps its own size — so window-derived layout paints the drawing into a surface it was not measured for, mis-sizing it and detaching it from the captions. A `ResizeObserver` on the stage re-measures and sets the dirty flag; `resize` is the fallback. It watches the captions and hint too, since text-only zoom resizes them without touching the stage.
 
 ## The layout system (`paint()` in `hooks/useNotebookFilm.ts`)
 

@@ -12,10 +12,10 @@ Component and hook files export exactly one thing, laid out in this order:
 
 1. Imports
 2. Module constants and helpers the export reads (style objects, `MORPH_ORDER`, `stageWindow`) — above, not below, so the export reads top-down
-3. Props interface (with JSDoc on non-obvious props)
-4. The exported component or hook (with JSDoc above)
+3. Props interface
+4. The exported component or hook
 
-`constants/`, `lib/`, and `types/` files are flat collections instead — many small named exports, each with its own docstring, and the file opening with a `/** … */` that frames what it is for.
+`constants/`, `lib/`, and `types/` files are flat collections instead — many small named exports.
 
 ## State vs. the engine
 
@@ -40,4 +40,4 @@ Component and hook files export exactly one thing, laid out in this order:
 
 ## Limits
 
-- Components stay small and single-purpose (`DoodleStage`, `Captions`, `ScrollHint`, `ResumeLink`, `ScribbleLink`, `Notebook`). The engine is the deliberate exception — one cohesive module, documented section by section. Don't split it or lift its per-frame work into React.
+- Components stay small and single-purpose (`DoodleStage`, `Captions`, `ScrollHint`, `ResumeLink`, `ScribbleLink`, `Notebook`). The engine is the deliberate exception — one cohesive module, documented in the `doodle-engine` skill. Don't split it or lift its per-frame work into React.

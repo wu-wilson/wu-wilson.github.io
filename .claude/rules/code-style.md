@@ -12,14 +12,9 @@ paths:
 - Functional components: `const` arrow functions typed `FC`. Only components that take props declare a `{ComponentName}Props` interface, directly above the component — most here take none.
 - Named exports only — no default exports.
 
-## Docstrings
+## Comments
 
-- Every exported function, hook, component, and type has a JSDoc docstring.
-- **Every docstring opens with a one-line overview.** Functions, hooks, and components then take `@param name - description` for each parameter and `@returns description` (omitted only on void functions). Both tags are mandatory when applicable — never "as appropriate". Anything more goes in a tag's description or in a comment at the code it explains, and a tag description that wraps continues three spaces in.
-- **Types/interfaces:** add inline `/** … */` on individual fields that need explanation, leave self-evident fields untagged.
-- `@param`/`@returns` are prose only — don't restate the TypeScript type. Add semantic info the signature doesn't carry (units, normalized 0..1 progress, px, coordinate space, null-vs-empty).
-- Don't use `@throws`; describe failure semantics in prose or a result shape.
-- Internal helpers get a docstring, in the same format, only when the name doesn't carry the whole meaning.
+- No comments or docstrings: nothing outside this repo calls this code. The one exception is a quirk forced by a browser or library, in as few words as it needs. Any other reason goes in these docs.
 
 ## Imports
 

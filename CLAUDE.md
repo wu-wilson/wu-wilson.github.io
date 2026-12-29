@@ -38,7 +38,7 @@ The whole thing is **one implementation** driven by a single `requestAnimationFr
 
 ## Rules (path-scoped — loaded automatically when editing matching files)
 
-- `.claude/rules/code-style.md` — TypeScript, JSDoc, import ordering, naming, error handling. Loads for `src/**/*.{ts,tsx}`.
+- `.claude/rules/code-style.md` — TypeScript, comments, import ordering, naming, error handling. Loads for `src/**/*.{ts,tsx}`.
 - `.claude/rules/component-patterns.md` — React file structure, when the engine owns a value, the `data-*` contract. Loads for `src/**/*.{ts,tsx}`.
 - `.claude/rules/styling.md` — Tokens, the graph-paper visual language, inline-style boundaries, animation. Loads for `src/**/*.{ts,tsx,css}` and `tailwind.config.js`.
 - `.claude/rules/responsive.md` — The single-engine layout system: the two bands, the landscape split, the 500px cap, the height-aware type scale, the resume link, safe areas. Loads for `src/**/*.{ts,tsx,css}`.

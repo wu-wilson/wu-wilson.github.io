@@ -9,7 +9,7 @@ A warm graph-paper doodle: cream page, a school-blue grid, ink strokes, one hand
 
 ## Color tokens
 
-Stored as **space-separated RGB channels** on `:root` in `src/index.css` (hex in a comment), read as `rgb(var(--token))`, with an alpha where one is needed. Never hardcode hex — not in components, not in the engine (its fills are `currentColor` with a `fill-opacity`, inheriting the page's `--ink` text colour).
+Stored as **space-separated RGB channels** on `:root` in `src/index.css` (hex below), read as `rgb(var(--token))`, with an alpha where one is needed. Never hardcode hex — not in components, not in the engine (its fills are `currentColor` with a `fill-opacity`, inheriting the page's `--ink` text colour).
 
 ```css
 :root {
