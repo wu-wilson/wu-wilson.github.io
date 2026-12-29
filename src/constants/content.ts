@@ -8,6 +8,7 @@ interface CaptionLink {
 
 /** Primary contact address (mailto — the site is fully static, no backend). */
 const EMAIL = 'wilson.cui.wu@gmail.com';
+export const OPENING_LINE = "hi, i'm wilson. i build things.";
 
 /** The three flagship projects, linked from their captions. */
 export const PROJECTS = {
