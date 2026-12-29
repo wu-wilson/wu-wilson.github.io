@@ -24,7 +24,7 @@
 
 - React 18 (TS)
 - Tailwind CSS v3
-- Vite 5
+- Vite 6
 - No animation libraries; everything is hand-rolled SVG + `requestAnimationFrame` (zero runtime deps beyond React)
 
 ## 🛠️ Local Setup
@@ -45,7 +45,7 @@ npm run dev
 
 The dev server runs at `http://localhost:5173`.
 
-> Requires Node.js 18+ and npm 9+.
+> Requires Node.js 18, 20 or 22+.
 
 ## ☁️ Deployment
 
