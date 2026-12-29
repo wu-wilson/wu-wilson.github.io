@@ -27,11 +27,11 @@ Warm graph-paper, hand-drawn doodle aesthetic — cream page, a school-blue grid
 
 ## Never signal by color alone
 
-- Links pair teal with a hand-drawn underline (`ScribbleLink`) and a hover darken; the only other color is the dimmed `--ink-soft` work-history lines, which are also set apart by size and position. Color only reinforces.
+- Links pair teal with a hand-drawn underline (`ScribbleLink`, or a plain CSS one in the fallback) and a hover darken; the only other color is the dimmed `--ink-soft` work-history lines, which are also set apart by size and position. Color only reinforces.
 
 ## Stylesheet vs. inline style
 
-- Use **CSS in `index.css`** for fonts, colors, links, focus rings, and the `.graph-paper`, `.resume-link`, and `[data-ann]` rules. Tailwind's whole contribution is its reset, the semantic color/font tokens, and four `@apply`ed utilities on `html`/`body` — no component uses a utility class. `corePlugins` in `tailwind.config.js` enables only the reset and those utilities' plugins, so the build ships none of Tailwind's unused `--tw-*` defaults; `@apply` another utility and add its plugin there.
+- Use **CSS in `index.css`** for fonts, colors, links, focus rings, and the `.graph-paper`, `.resume-link`, `[data-ann]`, and `.fallback` rules. Tailwind's whole contribution is its reset, the semantic color/font tokens, and four `@apply`ed utilities on `html`/`body` — no component uses a utility class. `corePlugins` in `tailwind.config.js` enables only the reset and those utilities' plugins, so the build ships none of Tailwind's unused `--tw-*` defaults; `@apply` another utility and add its plugin there.
 - Use **inline `style`** for what the engine drives and for one-off component layout: the fixed stage, the scroll track's height, the SVG group `transform`, `clip-path`, and any JS-derived value. This is a deliberately inline-heavy port — a pixel-and-motion-exact scroll morph — and that is the sanctioned reason.
 - **Anything needing a media query, a pseudo-class, or a fluid `clamp()` goes in `index.css`** — inline styles can't express them. That is why the resume link is a `.resume-link` class rather than a style object, and why the two fluid type scales live in CSS.
 
