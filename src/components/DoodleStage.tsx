@@ -4,13 +4,7 @@ import { NS } from '../lib/doodle';
 
 import { STROKE_WIDTH } from '../constants/animations';
 
-/**
- * The one SVG: the `NS` stroke paths (`data-s`) in the group the engine places and scales (`data-zoom`).
- * @returns The doodle SVG, its paths empty until the engine paints their `d`, opacity and fill
- */
 export const DoodleStage: FC = () => (
-  // It draws in the inherited `currentColor`, so a forced-colors theme recolours it with the text, and
-  // stays hidden from assistive tech, since the captions carry its meaning in prose.
   <svg
     viewBox="0 0 1600 900"
     preserveAspectRatio="xMidYMid slice"
