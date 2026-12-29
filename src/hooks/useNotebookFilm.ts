@@ -245,7 +245,7 @@ export function useNotebookFilm(rootRef: RefObject<HTMLElement>, reducedMotion: 
       trackH = document.documentElement.scrollHeight;
       measured = false;
       dirty = true;
-      if (stageH !== lastStageH && trackH !== lastTrackH) {
+      if (target > 0 && stageH !== lastStageH && trackH !== lastTrackH) {
         window.scrollTo(0, target * scrollRange());
         heldY = window.scrollY;
       }
