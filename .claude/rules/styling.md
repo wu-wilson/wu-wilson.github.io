@@ -20,9 +20,9 @@ Warm graph-paper, hand-drawn doodle aesthetic — cream page, a school-blue grid
 
 ## Visual language
 
-- **One font — Gloria Hallelujah** (`font-hand`, the `body` default), self-hosted from `public/fonts/` (the latin subset, with its OFL licence beside it) through an `@font-face` in `index.css` and preloaded from `index.html`, so it arrives with the page rather than after a third-party stylesheet. All text is this family.
+- **One font — Gloria Hallelujah** (`font-hand`, the `body` default), self-hosted from `public/fonts/` (the latin subset, which covers every character on the page, with its OFL licence beside it) through an `@font-face` in `index.css` and preloaded from `index.html`, so it arrives with the page rather than after a third-party stylesheet. All text is this family.
 - **Graph paper:** `.graph-paper` paints the fixed stage — 1px `--grid` rules every 28px on both axes over `--paper`. Applied once on the stage root, never per element.
-- **Strokes:** the doodle SVG inherits the page's ink text colour and draws with `stroke: currentColor` (never an explicit `color`, which would opt it out of forced-colors themes), `stroke-width: 2.6` (`STROKE_WIDTH`), round caps/joins, `fill: none`. The engine turns fills on only for the tie (solid ink), the eyes, and the coffee surface, as `currentColor` with a `fill-opacity`, so forced-colors themes recolour the whole drawing.
+- **Strokes:** the doodle SVG inherits the page's ink text colour and draws with `stroke: currentColor` (never an explicit `color`, which would opt it out of forced-colors themes), `stroke-width: 2.6` (`STROKE_WIDTH`), round caps/joins, `fill: none`. The engine turns fills on only for the tie (solid ink), the eyes, and the coffee surface, as `currentColor` with a `fill-opacity`, so forced-colors themes recolour the whole drawing. It's `aria-hidden`, since the captions carry its meaning in words.
 - Prefer the bare paper surface and hairline strokes over shadows or borders.
 
 ## Never signal by color alone
