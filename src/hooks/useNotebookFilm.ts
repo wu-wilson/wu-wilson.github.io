@@ -1,4 +1,4 @@
-import { useEffect, type RefObject } from 'react';
+import { useEffect, useState, type RefObject } from 'react';
 
 import { clamp01 } from '../lib/doodle';
 import { anchorAt, LAST_STAGE, makeJitter, stageReveal, strokeAt } from '../lib/film';
@@ -14,6 +14,9 @@ import {
 } from '../constants/animations';
 
 export function useNotebookFilm(rootRef: RefObject<HTMLElement>, reducedMotion: boolean): void {
+  const [crash, setCrash] = useState<unknown>();
+  if (crash) throw crash;
+
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return;
@@ -159,9 +162,16 @@ export function useNotebookFilm(rootRef: RefObject<HTMLElement>, reducedMotion: 
       progress += (target - progress) * (reducedMotion ? 1 : EASE);
       if (Math.abs(target - progress) < SETTLE_DISTANCE) progress = target;
       dirty = false;
-      paint();
+      try {
+        paint();
+      } catch (error) {
+        cancelAnimationFrame(frame);
+        setCrash(error);
+      }
     };
 
+    document.fonts.ready.then(invalidateLayout);
+    hint.style.setProperty('--hint-nudge', `${HINT_NUDGE_PX}px`);
     const observer = new ResizeObserver(handleResize);
     [root, ...captions, hint].forEach((el) => observer.observe(el));
     const boil = reducedMotion
@@ -176,8 +186,6 @@ export function useNotebookFilm(rootRef: RefObject<HTMLElement>, reducedMotion: 
     window.addEventListener('resize', handleResize);
     if (document.readyState === 'complete') handleLoad();
     else window.addEventListener('load', handleLoad);
-    document.fonts.ready.then(invalidateLayout);
-    hint.style.setProperty('--hint-nudge', `${HINT_NUDGE_PX}px`);
     loop();
 
     return () => {
