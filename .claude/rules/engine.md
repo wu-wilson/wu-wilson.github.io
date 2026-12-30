@@ -46,7 +46,8 @@ Each doodle in `constants/stages.ts` is a list of `NS` strokes, and each stroke 
 - **When that wait ends, the timer calls `handleScroll` itself,** because the scroll event can come too late. A hidden tab holds it until the visitor comes back.
 - **Keyboard focus** in a caption scrolls to that caption, so focus never lands on a link that's still hidden. Mouse focus is ignored, and so is the focus a browser gives back when you return to the window, or they'd rewind the film.
 - **Crashes:** React doesn't see an error thrown in an animation frame, so the loop catches it, keeps it in `crash` and stops. The hook throws it again on the next render, so React logs it once, `ErrorBoundary` shows the contact links, and unmounting runs the cleanup. The last drawing doesn't stay up, because nobody could scroll to the links once the engine has stopped.
-- **Cleanup** has to undo everything the callback starts. React never gets the cleanup of a callback that throws, and calls it with `null` instead, so finish all other setup before the first observer, timer or listener. Only the loop's first run comes after them, and it catches its own paint errors.
+- **Cleanup** has to undo everything the callback starts. If the callback throws, React never gets its cleanup, so finish all other setup before the first observer, timer or listener. Only the loop's first run comes after them, and it catches its own paint errors.
+- **`if (!root) return` has to stay.** With no cleanup to run, React calls the callback with `null` when the stage goes, and without the check that logs a second error on top of the real one.
 
 ## Markers
 
@@ -60,6 +61,7 @@ The engine finds everything it animates by a `data-*` attribute inside the stage
 | `data-hint` | the scroll cue | position, opacity, `--hint-stroke` and `--hint-nudge` |
 
 - Keep the strokes and the captions in order in the DOM. The engine goes by that, not by the number in the attribute.
-- Captions start clipped and the scroll cue starts at `opacity: 0`, so nothing flashes before the first paint.
+- The scroll cue starts at `opacity: 0`, so it fades in at the top, and stays hidden if the engine starts further down.
+- Captions start clipped in `index.css`, but only as a safeguard. The engine clips them itself before the browser first shows the stage. If it ever started after that, like from an effect, they could all flash at once.
 - The scroll cue is still there once it has faded, on top of the contact links, so it takes no clicks. All of it is `aria-hidden`, or a screen reader would read "scroll" after those links.
 - Something the engine doesn't animate, like the resume link, gets no marker.
