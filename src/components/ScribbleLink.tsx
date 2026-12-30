@@ -1,10 +1,12 @@
+import type { FC } from 'react';
+
 import type { LabelledLink } from '../constants/content';
 
 interface ScribbleLinkProps extends LabelledLink {
   className?: string;
 }
 
-export const ScribbleLink = ({ href, label, className }: ScribbleLinkProps) => {
+export const ScribbleLink: FC<ScribbleLinkProps> = ({ href, label, className }) => {
   const opensNewTab = !href.startsWith('mailto:');
   return (
     <a

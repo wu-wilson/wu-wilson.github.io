@@ -17,7 +17,8 @@ paths:
 
 - No `any`, and no `as` casts unless there's no other way. Give a generic its type instead, like `querySelectorAll<T>`, or use `unknown` and narrow it.
 - `interface` for the shape of an object, `type` for everything else.
-- Components are `const` arrow functions with no `FC` type, because `FC` lets one that forgets its `return` through the type check. `ErrorBoundary` is a class because React needs one to catch errors.
+- Components are `const` arrow functions typed `FC`. `ErrorBoundary` is a class because React needs one to catch errors.
+- `src/react-types.ts` stops an `FC` from returning `undefined`, so the type check catches one that forgets its `return`. `children` can be `undefined` too, so return `<>{children}</>`, not bare `children`. The file isn't a `.d.ts` because `skipLibCheck` would hide the error if React ever changed that type.
 - Named exports only, except in config files, whose tools expect a default one.
 
 ## Files
