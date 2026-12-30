@@ -1,5 +1,11 @@
-@tailwind base;
-@tailwind components;
+@import 'tailwindcss' source(none);
+
+@theme inline {
+  --color-*: initial;
+  --color-paper: rgb(var(--paper));
+  --color-ink: rgb(var(--ink));
+  --font-hand: 'Gloria Hallelujah', cursive;
+}
 
 @font-face {
   font-family: 'Gloria Hallelujah';
@@ -60,6 +66,13 @@
     outline: 2px solid rgb(var(--link));
     outline-offset: 0;
     border-radius: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * {
+      transition: none !important;
+      animation: none !important;
+    }
   }
 }
 
@@ -135,12 +148,5 @@
     text-underline-offset: 0.2em;
     white-space: normal;
     overflow-wrap: anywhere;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  * {
-    transition: none !important;
-    animation: none !important;
   }
 }

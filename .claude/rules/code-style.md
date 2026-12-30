@@ -3,8 +3,6 @@ paths:
   - "src/**/*.ts"
   - "src/**/*.tsx"
   - "src/**/*.css"
-  - "postcss.config.js"
-  - "tailwind.config.js"
   - "vite.config.ts"
 ---
 

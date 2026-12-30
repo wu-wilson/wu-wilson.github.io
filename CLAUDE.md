@@ -8,7 +8,7 @@ Scrolling is the only way through the story. There's no nav, button or footer, j
 
 ## Architecture
 
-React 18, TypeScript, Vite and Tailwind 3, with no router, store or server. The `body` is a tall, empty page to scroll through, and everything you see is on a fixed, full-screen stage in front of it.
+React 18, TypeScript, Vite and Tailwind 4, with no router, store or server. The `body` is a tall, empty page to scroll through, and everything you see is on a fixed, full-screen stage in front of it.
 
 | Where | What's there |
 | --- | --- |
