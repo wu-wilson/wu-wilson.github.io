@@ -13,11 +13,13 @@ const stackStyle: CSSProperties = {
   gap: 2,
 };
 
+const CONTACT_LINE_HEIGHT = 2;
+
 const contactStyle: CSSProperties = {
   ...stackStyle,
   fontSize: '0.85em',
-  lineHeight: 2,
-  gap: 'max(2px, var(--tap-size) - 2em)',
+  lineHeight: CONTACT_LINE_HEIGHT,
+  gap: `max(2px, var(--tap-size) - ${CONTACT_LINE_HEIGHT}em)`,
 };
 
 export const Captions: FC = () => (
