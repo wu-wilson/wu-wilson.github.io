@@ -14,6 +14,7 @@ import {
   HINT_FADE,
   HINT_NUDGE_PX,
   MORPH_STAGGER,
+  RESTORE_WAIT_MS,
   REVEAL_HALF,
   REVEAL_RAMP,
   STROKE_WIDTH,
@@ -223,11 +224,18 @@ export function useNotebookFilm(rootRef: RefObject<HTMLElement>, reducedMotion: 
 
     const scrollRange = () => document.documentElement.scrollHeight - window.innerHeight;
     let heldY: number | null = null;
+    let awaitingScrollRestore = true;
     const handleScroll = () => {
       if (window.scrollY === heldY) return;
       heldY = null;
+      const scrollRestored =
+        awaitingScrollRestore && target === 0 && window.scrollY > window.innerHeight;
       const max = scrollRange();
       target = max > 0 ? clamp01(window.scrollY / max) : 0;
+      if (scrollRestored) {
+        cur = target;
+        dirty = true;
+      }
     };
     let trackH = document.documentElement.scrollHeight;
     const handleResize = () => {
@@ -237,7 +245,7 @@ export function useNotebookFilm(rootRef: RefObject<HTMLElement>, reducedMotion: 
       trackH = document.documentElement.scrollHeight;
       measured = false;
       dirty = true;
-      if (stageH !== lastStageH && trackH !== lastTrackH) {
+      if (target > 0 && stageH !== lastStageH && trackH !== lastTrackH) {
         window.scrollTo(0, target * scrollRange());
         heldY = window.scrollY;
       }
@@ -258,6 +266,7 @@ export function useNotebookFilm(rootRef: RefObject<HTMLElement>, reducedMotion: 
       if (restored || !(focused instanceof Element) || !focused.matches(':focus-visible')) return;
       const i = anns.findIndex((g) => g.contains(focused));
       if (i < 0) return;
+      awaitingScrollRestore = false;
       window.scrollTo(0, (scrollRange() * i) / (STAGES.length - 1));
     };
     root.addEventListener('focusin', handleFocusIn);
@@ -277,6 +286,16 @@ export function useNotebookFilm(rootRef: RefObject<HTMLElement>, reducedMotion: 
     // Start at the current position rather than easing up from stage 0, so a restarted engine (a
     // reduced-motion change, a reload with a restored scroll) never replays the film.
     cur = target;
+    let restoreTimer: ReturnType<typeof setTimeout> | undefined;
+    const handleLoad = () => {
+      // WebKit can restore a reload's scroll after load
+      restoreTimer = setTimeout(() => {
+        handleScroll();
+        awaitingScrollRestore = false;
+      }, RESTORE_WAIT_MS);
+    };
+    if (document.readyState === 'complete') handleLoad();
+    else window.addEventListener('load', handleLoad);
     document.fonts.ready.then(() => {
       measured = false;
       dirty = true;
@@ -299,11 +318,13 @@ export function useNotebookFilm(rootRef: RefObject<HTMLElement>, reducedMotion: 
     return () => {
       cancelAnimationFrame(raf);
       if (boil) clearInterval(boil);
+      clearTimeout(restoreTimer);
       observer.disconnect();
       root.removeEventListener('focusin', handleFocusIn);
       window.removeEventListener('blur', handleBlur);
       window.removeEventListener('scroll', handleScroll);
       window.removeEventListener('resize', handleResize);
+      window.removeEventListener('load', handleLoad);
     };
   }, [rootRef, reducedMotion]);
 }

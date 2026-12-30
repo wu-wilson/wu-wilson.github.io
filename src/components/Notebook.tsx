@@ -7,8 +7,6 @@ import { ScrollHint } from './ScrollHint';
 
 import { useNotebookFilm } from '../hooks/useNotebookFilm';
 
-import { SCROLL_LENGTH_VH } from '../constants/animations';
-
 interface NotebookProps {
   reducedMotion: boolean;
 }
@@ -18,19 +16,15 @@ export const Notebook: FC<NotebookProps> = ({ reducedMotion }) => {
   useNotebookFilm(stageRef, reducedMotion);
 
   return (
-    <>
-      <div style={{ height: `${SCROLL_LENGTH_VH}vh` }} />
-
-      <main
-        ref={stageRef}
-        className="graph-paper"
-        style={{ position: 'fixed', inset: 0, overflow: 'hidden' }}
-      >
-        <DoodleStage />
-        <Captions />
-        <ScrollHint />
-        <ResumeLink />
-      </main>
-    </>
+    <main
+      ref={stageRef}
+      className="graph-paper"
+      style={{ position: 'fixed', inset: 0, overflow: 'hidden' }}
+    >
+      <DoodleStage />
+      <Captions />
+      <ScrollHint />
+      <ResumeLink />
+    </main>
   );
 };
