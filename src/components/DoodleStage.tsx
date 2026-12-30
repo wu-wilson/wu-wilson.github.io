@@ -1,10 +1,8 @@
-import type { FC } from 'react';
-
 import { NS } from '../lib/doodle';
 
 import { STROKE_WIDTH, WORLD_HEIGHT, WORLD_WIDTH } from '../constants/animations';
 
-export const DoodleStage: FC = () => (
+export const DoodleStage = () => (
   <svg
     viewBox={`0 0 ${WORLD_WIDTH} ${WORLD_HEIGHT}`}
     preserveAspectRatio="xMidYMid slice"

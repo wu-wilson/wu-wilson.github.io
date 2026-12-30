@@ -1,4 +1,4 @@
-import type { CSSProperties, FC } from 'react';
+import type { CSSProperties } from 'react';
 
 const hintStyle: CSSProperties = {
   position: 'absolute',
@@ -14,7 +14,7 @@ const hintStyle: CSSProperties = {
   pointerEvents: 'none',
 };
 
-export const ScrollHint: FC = () => (
+export const ScrollHint = () => (
   <div data-hint aria-hidden="true" style={hintStyle}>
     <span>scroll</span>
     <svg
