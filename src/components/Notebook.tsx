@@ -2,10 +2,12 @@ import { useRef, type FC } from 'react';
 
 import { Captions } from './Captions';
 import { DoodleStage } from './DoodleStage';
-import { ResumeLink } from './ResumeLink';
+import { ScribbleLink } from './ScribbleLink';
 import { ScrollHint } from './ScrollHint';
 
 import { useNotebookFilm } from '../hooks/useNotebookFilm';
+
+import { RESUME } from '../constants/content';
 
 export const Notebook: FC = () => {
   const stageRef = useRef<HTMLElement>(null);
@@ -20,7 +22,7 @@ export const Notebook: FC = () => {
       <DoodleStage />
       <Captions />
       <ScrollHint />
-      <ResumeLink />
+      <ScribbleLink className="resume-link" {...RESUME} />
     </main>
   );
 };

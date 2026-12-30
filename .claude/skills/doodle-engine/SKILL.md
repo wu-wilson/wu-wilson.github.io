@@ -46,4 +46,4 @@ The hook has the DOM, the events and the loop. Each paint asks `lib/film.ts` for
 
 Renaming or removing any of these requires updating the matching engine section. If no element has one of these markers at all, the engine throws an error that names it, so the visitor gets the contact links instead of a page with parts missing. It doesn't count them, so 17 strokes or 6 captions won't throw. Keep the SVG paths in order 0→17 so `querySelectorAll('[data-s]')` lines up with `STAGES`.
 
-`ResumeLink` is deliberately **not** in this catalog — it is static, carries no marker, and the engine never looks for it.
+The resume link is deliberately **not** in this catalog — it is static, carries no marker, and the engine never looks for it.
