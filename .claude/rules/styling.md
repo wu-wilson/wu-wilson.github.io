@@ -1,5 +1,6 @@
 ---
 paths:
+  - "index.html"
   - "src/**/*.ts"
   - "src/**/*.tsx"
   - "src/**/*.css"
@@ -8,36 +9,40 @@ paths:
 
 # Styling
 
-Warm graph-paper, hand-drawn doodle aesthetic — cream page, a school-blue grid, ink strokes, one handwriting font, one teal accent. No UI, animation, or drawing libraries; every doodle is generated SVG, and the rest is hand-written CSS over Tailwind's reset and design tokens.
+Cream graph paper, ink lines, one handwriting font and one teal accent for links. Prefer bare paper and thin lines to shadows and borders.
 
-## Theming
+## Colours
 
-- All colors via CSS custom properties / Tailwind semantic tokens. Never hardcode hex in components (no `bg-[#ABC]`), and never in the engine — its fills draw in `currentColor` (the page's `--ink` text colour, which the doodle SVG inherits) and fade with `fill-opacity`.
-- **Light, single theme** — palette on `:root` in `index.css`. No `dark:` prefixes, no theme toggle.
-- Color tokens are **space-separated RGB channels** (`--ink: 38 36 31;`), so any of them takes an alpha. `tailwind.config.js` maps only `paper` and `ink`, the two the base styles `@apply`, as `rgb(var(--token))`; add a token there only when a utility uses it. Inline-style colours wrap as `rgb(var(--token))` (the work-history lines); SVG `fill`/`stroke` and engine fills use `currentColor` instead.
-- **No utilities layer.** No markup uses a utility class, so `index.css` has no `@tailwind utilities`. Don't add it for one class. Tailwind keeps a `@layer` rule that names a class only when it finds the class in `src/`, so write each class name out whole — one assembled dynamically is dropped.
-- The palette: paper `--paper` fills the viewport; `--ink` is every stroke and all primary text; `--ink-soft` is the dimmed work-history lines; links use `--link` / `--link-hover` (teal); the graph grid is `--grid` (school blue).
+- Colours are tokens in `index.css`, so never write a hex in a component or the engine. `theme-color` in `index.html` and the icons in `public/` have their own copies, so change those by hand.
+- Colour tokens are space-separated RGB channels, so any of them can take an alpha, like `rgb(var(--link) / 0.18)`.
+- The drawing and the scroll cue use `currentColor` and never set a `color`, so a forced-colors theme recolours them with the text. The focus ring is an `outline`, because those themes drop a `box-shadow`. Keep its `outline-offset: 0`, because Chromium gives focused links 1px of its own.
+- There's one light theme, with no dark mode or toggle.
+- Colour never says something on its own. Links are underlined too, and the work history is also smaller and on its own lines.
 
-## Visual language
+## Tailwind
 
-- **One font — Gloria Hallelujah** (`font-hand`, the `body` default), self-hosted from `public/fonts/` (the latin subset, which covers every character on the page, with its OFL licence beside it) through an `@font-face` in `index.css` and preloaded from `index.html`, so it arrives with the page rather than after a third-party stylesheet. All text is this family.
-- **Graph paper:** `.graph-paper` paints the fixed stage — 1px `--grid` rules every 28px on both axes over `--paper`. Applied once on the stage root, never per element.
-- **Strokes:** the doodle SVG inherits the page's ink text colour and draws with `stroke: currentColor` (never an explicit `color`, which would opt it out of forced-colors themes), `stroke-width: 2.6` (`STROKE_WIDTH`), round caps/joins, `fill: none`. The engine turns fills on only for the tie (solid ink), the eyes, and the coffee surface, as `currentColor` with a `fill-opacity`, so forced-colors themes recolour the whole drawing. It's `aria-hidden`, since the captions carry its meaning in words.
-- **Focus ring:** a 2px `--link` outline, tight against the link. Keep `outline-offset: 0`, because Chromium's own stylesheet gives focused links 1px.
-- Prefer the bare paper surface and hairline strokes over shadows or borders.
+Tailwind only gives us its reset and the few utilities that `html` and `body` `@apply`.
 
-## Never signal by color alone
+- `corePlugins` lists only what those need. If you `@apply` another utility, add its plugin there, or the build fails. The same goes for the colours in `tailwind.config.js`.
+- No markup uses a utility class, so there's no `@tailwind utilities`. Don't add it for one class.
+- Write class names out whole. Tailwind drops a class's rule from `@layer` if it can't find that name in `src/`.
+- The reset is what makes the `h1` look like any other caption.
 
-- Links pair teal with a hand-drawn underline (`ScribbleLink`, or a plain CSS one in the fallback) and a hover darken; the only other color is the dimmed `--ink-soft` work-history lines, which are also set apart by size and position. Color only reinforces.
+## Font, paper and pen
 
-## Stylesheet vs. inline style
+- The font is self-hosted and preloaded, so it arrives with the page. The file is a Latin subset, so a character outside it would show in another font. Keep its licence beside it.
+- `.graph-paper` goes on the root of the page once, never on anything inside it.
+- The drawing is `aria-hidden`, because the captions already say what it means.
+- **The scroll arrow is as thick as the drawing's strokes,** which get thinner as the drawing shrinks. The engine passes the width on as `--hint-stroke`, because it depends on the captions' measured heights. It never goes under 1px, so the arrow is still there when a zoomed page shrinks the drawing away.
+- Link underlines aren't part of the drawing, so they stay at 1.6px.
 
-- Use **CSS in `index.css`** for fonts, colors, links, focus rings, the scroll track's height (on `body`, and off when the `.fallback` page shows), and the `.graph-paper`, `.resume-link`, `[data-ann]`, and `.fallback` rules. Tailwind's whole contribution is its reset, the semantic color/font tokens, and four `@apply`ed utilities on `html`/`body` — no component uses a utility class. `corePlugins` in `tailwind.config.js` enables only the reset and those utilities' plugins, so the build ships none of Tailwind's unused `--tw-*` defaults; `@apply` another utility and add its plugin there.
-- Use **inline `style`** for what the engine drives and for one-off component layout: the fixed stage, the SVG group `transform`, `clip-path`, and any JS-derived value. This is a deliberately inline-heavy port — a pixel-and-motion-exact scroll morph — and that is the sanctioned reason.
-- **Anything needing a media query, a pseudo-class, or a fluid `clamp()` goes in `index.css`** — inline styles can't express them. That is why the resume link is a `.resume-link` class rather than a style object, and why the two fluid type scales live in CSS.
+## CSS or inline styles
 
-## Animation
+Inline `style` is for what the engine sets and for one-off layout in a component. Everything else goes in `index.css`, and anything with a media query or a pseudo-class has to.
 
-- All motion is hand-rolled `requestAnimationFrame` in `hooks/useNotebookFilm.ts`, with the scroll cue as the sole CSS exception: an `opacity` transition on the hint, and the `hint-nudge` keyframe on its arrow. Timing constants live in `constants/animations.ts` (`EASE`, `BOIL_MS`, `BOIL_AMP`, dwell, reveal).
-- **An idle loop belongs in CSS, not the engine.** The engine repaints only when scrolling, boiling, or resized — 6fps at rest, and nothing at all under reduced motion — so driving a decorative loop through it would mean forcing 60fps repaints of all 18 strokes. Keep such motion on the compositor, and off any property the engine writes (the hint's `opacity`) or that carries layout (its centring `transform`); a CSS animation outranks inline styles and would silently break both.
-- Honor `prefers-reduced-motion`: `index.css` removes transitions and animations (`transition: none`, not a near-zero duration, which would transition every property and stale the engine's layout reads), and the engine snaps progress (no easing) and skips the boil.
+## Motion
+
+- **The engine does all the motion except the scroll cue's.** Its fade is a CSS transition, and its arrow bobs on a keyframe.
+- **An idle loop belongs in CSS.** The engine rests between repaints, so running one there would mean redrawing every stroke 60 times a second.
+- Don't animate a property in CSS that the engine writes, like the cue's `opacity`, or the `transform` that centres it. A CSS animation beats inline styles.
+- Reduced motion uses `transition: none`, not a very short duration. That would put a transition on every property, and the engine would measure sizes before they settle.
