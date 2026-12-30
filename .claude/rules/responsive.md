@@ -35,9 +35,9 @@ The one persistent fixture. It sits in the **top-right in every orientation**, w
 
 ## Tap areas
 
-Every link takes taps over at least 44×44px, the `--tap-size` in `index.css`. `a::after` reaches past the link to make up the difference, so nothing looks different, and it's out of flow, so it can't stretch the resume link. The engine clips captions 0.75em outside their box to leave room for it.
+Every link takes taps over at least 44×44px, the `--tap-size` in `index.css`. Parrot's design skill asks for that size, and it matches WCAG 2.5.5, [Target Size (Enhanced)](https://www.w3.org/WAI/WCAG22/Understanding/target-size-enhanced.html). `a::after` reaches past the link to make up the difference, so nothing looks different, and it's out of flow, so it can't stretch the resume link. The engine clips captions 0.75em outside their box to leave room for it.
 
-Stacked links have to sit at least `--tap-size` apart, as the contact links do, or each one takes over part of the one above.
+Stacked links have to sit at least `--tap-size` apart, as the contact links do, or each one takes over part of the one above. The contact links use a gap for this, because line height would also add space above the first link and below the last. That makes the caption at least 192px tall on a 390px phone instead of 173px, and the tallest one on every phone, which moves all the scenes in portrait. `.fallback` can use line height, because nothing there depends on its height.
 
 ## Targets
 
