@@ -67,6 +67,13 @@
     outline-offset: 0;
     border-radius: 2px;
   }
+
+  @media (prefers-reduced-motion: reduce) {
+    * {
+      transition: none !important;
+      animation: none !important;
+    }
+  }
 }
 
 @layer components {
@@ -141,12 +148,5 @@
     text-underline-offset: 0.2em;
     white-space: normal;
     overflow-wrap: anywhere;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  * {
-    transition: none !important;
-    animation: none !important;
   }
 }
