@@ -33,9 +33,9 @@ Stored as **space-separated RGB channels** on `:root` in `src/index.css` (hex be
 Fluid `clamp()`s in `index.css` — there are no breakpoints, so these are the whole scale:
 
 - **Captions** (`[data-ann]`): `clamp(15px, min(2.2vw, 3.5vh), 24px)`. The `3.5vh` term is deliberate — a width-only scale would inflate captions when a phone rotates. Rationale in `.claude/rules/responsive.md`.
-- **Fallback** (`.fallback`): a flat `20px`, with a `line-height` of at least `44px` so every link is a full tap target.
+- **Fallback** (`.fallback`): a flat `20px`, with a `line-height` of at least `--tap-size` so every link is a full tap target.
 - **Resume link** (`.resume-link`): `clamp(13px, 1.15vw, 17px)` — subordinate to the captions everywhere but very short, wide windows (under ~486px tall and over ~1300px wide), where the captions follow height down to their floor.
-- **Scroll hint**: a flat `14px`. Work-history sub-lines and contact links are `0.85em` of the caption. Contact links take `line-height: 2`, so each stacked link stays above a 24px tap target at the 15px floor.
+- **Scroll hint**: a flat `14px`. Work-history sub-lines and contact links are `0.85em` of the caption. Contact links take `line-height: 2`, and a gap that keeps them at least `--tap-size` (44px) apart, so their tap areas never overlap.
 
 ## Graph paper
 

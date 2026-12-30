@@ -1,19 +1,17 @@
-import type { CSSProperties, FC } from 'react';
+import type { FC } from 'react';
 
 interface ScribbleLinkProps {
   href: string;
   label: string;
   className?: string;
-  style?: CSSProperties;
 }
 
-export const ScribbleLink: FC<ScribbleLinkProps> = ({ href, label, className, style }) => {
+export const ScribbleLink: FC<ScribbleLinkProps> = ({ href, label, className }) => {
   const opensNewTab = !href.startsWith('mailto:');
   return (
     <a
       href={href}
       className={className}
-      style={style}
       {...(opensNewTab ? { target: '_blank', rel: 'noreferrer' } : {})}
     >
       {label}

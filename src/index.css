@@ -16,6 +16,7 @@
   --link: 47 111 106;
   --link-hover: 31 79 75;
   --grid: 223 231 240;
+  --tap-size: 44px;
 }
 
 @layer base {
@@ -40,6 +41,12 @@
     white-space: nowrap;
   }
 
+  a::after {
+    content: '';
+    position: absolute;
+    inset: min(0px, 50% - var(--tap-size) / 2);
+  }
+
   a:hover {
     color: rgb(var(--link-hover));
   }
@@ -49,11 +56,9 @@
     color: rgb(var(--ink));
   }
 
-  /* The ring is a box-shadow; the transparent outline is invisible here but is what forced-colors
-     modes (Windows contrast themes), which drop box-shadows, paint in a system colour instead. */
   *:focus-visible {
-    outline: 2px solid transparent;
-    box-shadow: 0 0 0 2px rgb(var(--link));
+    outline: 2px solid rgb(var(--link));
+    outline-offset: 0;
     border-radius: 2px;
   }
 }
@@ -121,7 +126,7 @@
     min-height: 100svh;
     padding: 16px;
     font-size: 20px;
-    line-height: max(2em, 44px);
+    line-height: max(2em, var(--tap-size));
     text-align: center;
   }
 

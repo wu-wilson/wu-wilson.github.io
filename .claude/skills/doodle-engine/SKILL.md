@@ -32,7 +32,7 @@ The site's motion is one idea: **scroll position → a normalized progress value
 - Every layout number comes from the **stage's measured box** (`stageW`/`stageH`), never `window.innerWidth`/`innerHeight` — the two diverge while mobile browser chrome animates. See `.claude/rules/responsive.md`.
 - Two screen bands (drawing top, caption below); the interpolated anchor is pinned to the drawing band's centre via the `data-zoom` transform. `D = max(0, min(0.65·min(stageW,stageH), 500, stageH − 44 − 36 − capH))` — 500px hard cap; `capH` is the measured tallest caption, which gets its room first (the drawing, and then the gap, give way, down to a stage of about 200px).
 - **Phone landscape** (`stageH < 480 && stageW > stageH`, and the tallest caption, measured in the side column as `sideCapH`, fits the stage; otherwise stacked): drawing at 30% width, captions in a right column (`left 56%`, `width 40vw`, narrowed to clear a right-hand safe area, vertically centred), hint pinned above the bottom safe area.
-- Captions wipe in via `clip-path: inset(-0.5em X% 0 0)` driven by `stageWindow(q, i)` (the negative top keeps a first-line link's focus ring whole).
+- Captions wipe in via `clip-path: inset(-0.75em X% -0.75em 0)` driven by `stageWindow(q, i)` (the negative top and bottom keep a link's focus ring and tap area whole).
 
 ## `data-*` catalog
 

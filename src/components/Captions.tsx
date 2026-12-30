@@ -6,13 +6,20 @@ import { CONTACT_LINKS, OPENING_LINE, PROJECTS, WORK_HISTORY } from '../constant
 
 const subLineStyle: CSSProperties = { fontSize: '0.85em', color: 'rgb(var(--ink-soft))' };
 
-const linkSubStyle: CSSProperties = { fontSize: '0.85em', lineHeight: 2 };
-
 const stackStyle: CSSProperties = {
   display: 'flex',
   flexDirection: 'column',
   alignItems: 'center',
   gap: 2,
+};
+
+const CONTACT_LINE_HEIGHT = 2;
+
+const contactStyle: CSSProperties = {
+  ...stackStyle,
+  fontSize: '0.85em',
+  lineHeight: CONTACT_LINE_HEIGHT,
+  gap: `max(2px, var(--tap-size) - ${CONTACT_LINE_HEIGHT}em)`,
 };
 
 export const Captions: FC = () => (
@@ -60,9 +67,11 @@ export const Captions: FC = () => (
     <div data-ann={6}>
       <div style={stackStyle}>
         <span>if you want to build something together, let's talk.</span>
-        {CONTACT_LINKS.map((link) => (
-          <ScribbleLink key={link.href} href={link.href} label={link.label} style={linkSubStyle} />
-        ))}
+        <div style={contactStyle}>
+          {CONTACT_LINKS.map((link) => (
+            <ScribbleLink key={link.href} href={link.href} label={link.label} />
+          ))}
+        </div>
       </div>
     </div>
   </>
