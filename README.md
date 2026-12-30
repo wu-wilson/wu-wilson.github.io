@@ -22,7 +22,7 @@
 
 ## 🚀 Stack
 
-- React 18 (TS)
+- React 19 (TS)
 - Tailwind CSS v4
 - Vite 8
 - No animation libraries; everything is hand-rolled SVG + `requestAnimationFrame` (zero runtime deps beyond React)

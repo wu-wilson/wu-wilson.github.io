@@ -1,4 +1,4 @@
-import { useEffect, useState, type RefObject } from 'react';
+import { useCallback, useState, type RefCallback } from 'react';
 
 import { useReducedMotion } from './useReducedMotion';
 
@@ -21,13 +21,12 @@ const findMarked = <T extends Element>(root: HTMLElement, marker: string): T[] =
   return found;
 };
 
-export function useNotebookFilm(rootRef: RefObject<HTMLElement>): void {
+export function useNotebookFilm(): RefCallback<HTMLElement> {
   const reducedMotion = useReducedMotion();
   const [crash, setCrash] = useState<unknown>();
   if (crash) throw crash;
 
-  useEffect(() => {
-    const root = rootRef.current;
+  return useCallback((root) => {
     if (!root) return;
 
     const paths = findMarked<SVGPathElement>(root, 'data-s');
@@ -208,5 +207,5 @@ export function useNotebookFilm(rootRef: RefObject<HTMLElement>): void {
       window.removeEventListener('resize', handleResize);
       window.removeEventListener('load', handleLoad);
     };
-  }, [rootRef, reducedMotion]);
+  }, [reducedMotion]);
 }
