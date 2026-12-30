@@ -4,7 +4,7 @@ import { ScribbleLink } from './ScribbleLink';
 
 import { CONTACT_LINKS, OPENING_LINE, PROJECTS, WORK_HISTORY } from '../constants/content';
 
-const subLineStyle: CSSProperties = { fontSize: '0.85em', color: 'rgb(var(--ink-soft))' };
+const workLineStyle: CSSProperties = { fontSize: '0.85em', color: 'rgb(var(--ink-soft))' };
 
 const stackStyle: CSSProperties = {
   display: 'flex',
@@ -53,7 +53,7 @@ export const Captions: FC = () => (
       <div style={stackStyle}>
         <span>when i'm not building those, i'm building at work.</span>
         {WORK_HISTORY.map((line) => (
-          <span key={line} style={subLineStyle}>
+          <span key={line} style={workLineStyle}>
             {line}
           </span>
         ))}

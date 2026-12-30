@@ -2,6 +2,7 @@ import type { Point, Stage, Stroke } from '../types/doodle';
 
 export const NP = 12;
 export const NS: Stage['length'] = 18;
+const PARKED_EXTENT = 6;
 
 export const seg = (x1: number, y1: number, x2: number, y2: number): Stroke =>
   Array.from({ length: NP }, (_, i): Point => [
@@ -42,8 +43,8 @@ export const poly = (...pts: Point[]): Stroke => {
     }
     const f = d[i] ? Math.min(1, (target - acc) / d[i]) : 0;
     out.push([
-      pts[i][0] + (pts[i + 1][0] - pts[i][0]) * f,
-      pts[i][1] + (pts[i + 1][1] - pts[i][1]) * f,
+      lerp(pts[i][0], pts[i + 1][0], f),
+      lerp(pts[i][1], pts[i + 1][1], f),
     ]);
   }
   return out;
@@ -66,7 +67,11 @@ export const extent = (pts: Point[]): number => {
   return x1 - x0 + (y1 - y0);
 };
 
+export const isParked = (stroke: Stroke): boolean => extent(stroke) < PARKED_EXTENT;
+
 export const clamp01 = (t: number): number => Math.min(1, Math.max(0, t));
+
+export const lerp = (from: number, to: number, t: number): number => from + (to - from) * t;
 
 export const smoothstep = (t: number): number => {
   const x = clamp01(t);

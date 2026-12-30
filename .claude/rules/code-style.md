@@ -27,7 +27,7 @@ paths:
 
 ## Naming
 
-- Event handlers: `handle{Event}` (or `on{Event}` for passed-in callbacks). Hooks: `use{Name}`. Booleans read as plain words (`dirty`, `landscape`, `reducedMotion`), with `is`/`has`/`should` only where the bare word would be unclear.
+- Event handlers: `handle{Event}` (or `on{Event}` for passed-in callbacks). Hooks: `use{Name}`. Booleans read as plain words (`dirty`, `sideBySide`, `reducedMotion`), with `is`/`has`/`should` only where the bare word would be unclear.
 - PascalCase component files (`Notebook.tsx`); camelCase for hooks, lib, and util files (`useNotebookFilm.ts`, `doodle.ts`).
 - SCREAMING_SNAKE_CASE module constants (`DWELL_HOLD`, `BOIL_AMP`), except camelCase style objects (`hintStyle`); PascalCase types.
 - Animation markers use `data-*` attributes; keep them short and stable (`data-s`, `data-ann`, `data-zoom`, `data-hint`).
