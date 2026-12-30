@@ -1,5 +1,10 @@
-@tailwind base;
-@tailwind components;
+@import 'tailwindcss' source(none);
+
+@theme inline {
+  --color-paper: rgb(var(--paper));
+  --color-ink: rgb(var(--ink));
+  --font-hand: 'Gloria Hallelujah', cursive;
+}
 
 @font-face {
   font-family: 'Gloria Hallelujah';
