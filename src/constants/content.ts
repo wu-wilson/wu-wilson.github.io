@@ -1,4 +1,4 @@
-interface LabelledLink {
+export interface LabelledLink {
   label: string;
   href: string;
 }
