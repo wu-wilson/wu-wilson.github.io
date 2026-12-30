@@ -13,6 +13,12 @@ import {
   SETTLE_DISTANCE,
 } from '../constants/animations';
 
+const findMarked = <T extends Element>(root: HTMLElement, marker: string): T[] => {
+  const found = Array.from(root.querySelectorAll<T>(`[${marker}]`));
+  if (found.length === 0) throw new Error(`Nothing on the stage has the ${marker} marker`);
+  return found;
+};
+
 export function useNotebookFilm(rootRef: RefObject<HTMLElement>, reducedMotion: boolean): void {
   const [crash, setCrash] = useState<unknown>();
   if (crash) throw crash;
@@ -21,11 +27,10 @@ export function useNotebookFilm(rootRef: RefObject<HTMLElement>, reducedMotion: 
     const root = rootRef.current;
     if (!root) return;
 
-    const paths = Array.from(root.querySelectorAll<SVGPathElement>('[data-s]'));
-    const captions = Array.from(root.querySelectorAll<HTMLElement>('[data-ann]'));
-    const doodle = root.querySelector<SVGGElement>('[data-zoom]');
-    const hint = root.querySelector<HTMLElement>('[data-hint]');
-    if (!doodle || !hint) return;
+    const paths = findMarked<SVGPathElement>(root, 'data-s');
+    const captions = findMarked<HTMLElement>(root, 'data-ann');
+    const [doodle] = findMarked<SVGGElement>(root, 'data-zoom');
+    const [hint] = findMarked<HTMLElement>(root, 'data-hint');
 
     const scrollRange = () => document.documentElement.scrollHeight - window.innerHeight;
     const scrollProgress = () => {
