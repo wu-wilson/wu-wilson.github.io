@@ -21,7 +21,7 @@ const findMarked = <T extends Element>(root: HTMLElement, marker: string): T[] =
   return found;
 };
 
-export function useNotebookFilm(rootRef: RefObject<HTMLElement>): void {
+export function useNotebookFilm(rootRef: RefObject<HTMLElement | null>): void {
   const reducedMotion = useReducedMotion();
   const [crash, setCrash] = useState<unknown>();
   if (crash) throw crash;
