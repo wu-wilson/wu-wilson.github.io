@@ -22,9 +22,10 @@ Cream graph paper, ink lines, one handwriting font and one teal accent for links
 
 Tailwind only gives us its reset and the few utilities that `html` and `body` `@apply`.
 
-- To `@apply` one of our colours, name it in `@theme` first, or the build fails. The channels stay in `:root`.
-- No markup uses a utility class, so `source(none)` stops Tailwind looking for them. Don't add a `@source` for one class, or words in the code like `fixed` and `resize` turn into CSS too.
-- Put new rules in `@layer base` or `@layer components`. A rule outside them beats every rule inside, whatever their specificity.
+- `@apply` only knows the colours named in `@theme`, because `--color-*: initial` turns off Tailwind's own. Name a new one there first, or the build fails.
+- **Keep the colour values in `:root`.** Tailwind drops a `@theme` variable that no CSS uses, and `source(none)` means it can't see `--ink-soft` in `Captions.tsx`. If it moved there, the work history would lose its colour and the build would still pass.
+- No markup uses a utility class, so `source(none)` stops Tailwind looking for them. Don't add a `@source` path for one class, or words in the code like `fixed` and `resize` turn into CSS too.
+- Put new rules in `@layer base` or `@layer components`. Without `!important`, a rule outside them beats every rule inside, whatever their specificity.
 - The reset is what makes the `h1` look like any other caption.
 
 ## Font, paper and pen
