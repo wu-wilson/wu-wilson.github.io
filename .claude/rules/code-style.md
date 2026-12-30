@@ -3,39 +3,34 @@ paths:
   - "src/**/*.ts"
   - "src/**/*.tsx"
   - "src/**/*.css"
+  - "postcss.config.js"
   - "tailwind.config.js"
   - "vite.config.ts"
 ---
 
-# Code Style
+# Code style
+
+- No comments or docstrings: nothing outside this repo calls this code. The exceptions are a quirk forced by a browser or library, checked and in as few words as it needs, and a link to the issue or spec behind a limit the code can't show. For anything else, change the code until it shows the reason. Only what it can't show goes in these docs.
+- No logging. There's nowhere to send it.
+- Pure functions and early returns over deep nesting.
+- 2 spaces, semicolons, and single quotes, or double in JSX.
 
 ## TypeScript
 
-- Strict mode enabled. No `any` — use `unknown` with narrowing. No `as` casts unless genuinely unavoidable (the engine's `querySelectorAll<T>` generics and annotated map callbacks carry types instead). Prefer `interface` for object shapes, `type` for unions.
-- Functional components: `const` arrow functions typed `FC`. `ErrorBoundary` is the one class, because React needs one to catch errors. Only components that take props declare a `{ComponentName}Props` interface, directly above the component — most here take none.
-- Named exports only — no default exports, except in the config files, whose tools expect one.
+- No `any`, and no `as` casts unless there's no other way. Give a generic its type instead, like `querySelectorAll<T>`, or use `unknown` and narrow it.
+- `interface` for the shape of an object, `type` for everything else.
+- Components are `const` arrow functions typed `FC`. `ErrorBoundary` is a class because React needs one to catch errors.
+- Named exports only, except in config files, whose tools expect a default one.
 
-## Comments
+## Files
 
-- No comments or docstrings: nothing outside this repo calls this code. The exceptions are a quirk forced by a browser or library, checked and in as few words as it needs, and a link to the issue or spec behind a limit the code can't show. For anything else, change the code until it shows the reason; only what it can't show goes in these docs.
+- A component or hook file exports one thing. It goes in this order: imports, constants and helpers, props, then the component or hook. Files in `constants/`, `lib/` and `types/` have many small exports instead.
+- Group imports with a blank line between them: packages, components, hooks, lib, constants, types. Sort each group by path. A CSS import goes last.
+- Imports are relative, with no path aliases.
 
-## Imports
+## Names
 
-- Group with blank lines: third-party → Components → Hooks → Lib/utils → Constants → Types (via `import type`). A side-effect CSS import goes last, after every value import.
-- All imports relative (`../../constants/...`). No path aliases.
-- Alphabetical within groups.
-
-## Naming
-
-- Event handlers: `handle{Event}` (or `on{Event}` for passed-in callbacks). Hooks: `use{Name}`. Booleans read as plain words (`dirty`, `sideBySide`, `reducedMotion`), with `is`/`has`/`should` only where the bare word would be unclear.
-- PascalCase component files (`Notebook.tsx`); camelCase for hooks, lib, and util files (`useNotebookFilm.ts`, `doodle.ts`).
-- SCREAMING_SNAKE_CASE module constants (`DWELL_HOLD`, `BOIL_AMP`), except camelCase style objects (`hintStyle`); PascalCase types.
-- Animation markers use `data-*` attributes; keep them short and stable (`data-s`, `data-ann`, `data-zoom`, `data-hint`).
-
-## Patterns
-
-- Pure functions, early returns, no deep nesting. 2-space indent, semicolons always, single quotes in code / double in JSX.
-- Try/catch async operations meaningfully; `finally` for cleanup; no silent swallowing. There is currently exactly one promise in `src/` — `document.fonts.ready` in the engine — and it is spec'd never to reject, so it deliberately has no `.catch`. Don't add an empty one; that would be the silent swallowing this rule forbids.
-- The engine's rAF loop must clean up on unmount — cancel the frame, remove listeners, clear the timers. Never leak a loop or a `resize` handler. React never gets the cleanup of an effect that throws, so finish all other setup before the first observer, timer or listener. Only the loop's first run comes after them, and it catches its own paint errors.
-- No dead code, unused imports, unused exports, or speculative abstractions.
-- No `console.log`. There is no operational logging surface here — the site is a static frontend.
+- `handle{Event}` for event handlers, `on{Event}` for callbacks passed in, `use{Name}` for hooks and `{Component}Props` for props.
+- Booleans are plain words, like `dirty` or `sideBySide`. Use `is`, `has` or `should` only when the word alone would be unclear.
+- Components have PascalCase files, and everything else is camelCase.
+- Module constants are `SCREAMING_SNAKE_CASE`, except style objects, like `hintStyle`.
