@@ -10,6 +10,8 @@ export const DWELL_HOLD = 0.3;
 export const DWELL_MORPH = 0.4;
 export const MORPH_STAGGER = 0.5;
 export const FADE_SHARE = 0.2;
+export const PINCH_HIDDEN_EXTENT = 0.5;
+export const PINCH_SOLID_EXTENT = 2.5;
 
 export const REVEAL_HALF = 0.5;
 export const REVEAL_RAMP = 3.2;

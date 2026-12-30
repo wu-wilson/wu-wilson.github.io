@@ -36,11 +36,11 @@ interface DoodleBox {
 
 export interface Layout {
   sideBySide: boolean;
-  doodleX: number;
-  doodleY: number;
+  centerWorldX: number;
+  centerWorldY: number;
   doodleScale: number;
-  captionTop: number;
-  hintTop: number;
+  stackedCaptionTop: number;
+  stackedHintTop: number;
   hintStroke: number;
 }
 
@@ -72,16 +72,17 @@ export const layoutStage = (stage: Size, text: TextHeights): Layout => {
     : doodleAboveCaptions(stage, captionBand);
 
   const pxPerUnit = Math.max(stage.width / WORLD_WIDTH, stage.height / WORLD_HEIGHT);
-  const captionTop = top + size + gapBelow(size);
+  const stackedCaptionTop = top + size + gapBelow(size);
+  const [openingCaptionHeight] = text.stackedCaptions;
   const lowestHintTop = stage.height - text.hint - HINT_NUDGE_PX - HINT_MARGIN_PX;
 
   return {
     sideBySide,
-    doodleX: WORLD_WIDTH / 2 + (centerX - stage.width / 2) / pxPerUnit,
-    doodleY: WORLD_HEIGHT / 2 + (top + size / 2 - stage.height / 2) / pxPerUnit,
+    centerWorldX: WORLD_WIDTH / 2 + (centerX - stage.width / 2) / pxPerUnit,
+    centerWorldY: WORLD_HEIGHT / 2 + (top + size / 2 - stage.height / 2) / pxPerUnit,
     doodleScale: size / (DOODLE_WORLD_SIZE * pxPerUnit),
-    captionTop,
-    hintTop: Math.min(captionTop + text.stackedCaptions[0] + HINT_GAP_PX, lowestHintTop),
+    stackedCaptionTop,
+    stackedHintTop: Math.min(stackedCaptionTop + openingCaptionHeight + HINT_GAP_PX, lowestHintTop),
     hintStroke: Math.max(1, (STROKE_WIDTH * size) / DOODLE_WORLD_SIZE),
   };
 };

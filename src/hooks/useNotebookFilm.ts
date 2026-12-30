@@ -38,7 +38,7 @@ export function useNotebookFilm(rootRef: RefObject<HTMLElement>, reducedMotion: 
     let dirty = true;
     let frame = 0;
 
-    const redoLayout = () => {
+    const invalidateLayout = () => {
       layout = null;
       dirty = true;
     };
@@ -51,22 +51,22 @@ export function useNotebookFilm(rootRef: RefObject<HTMLElement>, reducedMotion: 
       });
     };
 
-    const captionHeights = (sideBySide: boolean): number[] => {
+    const measureCaptions = (sideBySide: boolean): number[] => {
       placeCaptions(sideBySide);
       return captions.map((caption) => caption.offsetHeight);
     };
 
     const applyLayout = (): Layout => {
       const next = layoutStage(stageBox, {
-        sideCaptions: isPhoneLandscape(stageBox) ? captionHeights(true) : [],
-        stackedCaptions: captionHeights(false),
+        sideCaptions: isPhoneLandscape(stageBox) ? measureCaptions(true) : [],
+        stackedCaptions: measureCaptions(false),
         hint: hint.offsetHeight,
       });
       placeCaptions(next.sideBySide);
       captions.forEach((caption) => {
-        caption.style.top = next.sideBySide ? '50%' : `${Math.round(next.captionTop)}px`;
+        caption.style.top = next.sideBySide ? '50%' : `${Math.round(next.stackedCaptionTop)}px`;
       });
-      hint.style.top = next.sideBySide ? 'auto' : `${Math.round(next.hintTop)}px`;
+      hint.style.top = next.sideBySide ? 'auto' : `${Math.round(next.stackedHintTop)}px`;
       hint.style.bottom = next.sideBySide ? 'calc(12px + env(safe-area-inset-bottom))' : 'auto';
       hint.style.setProperty('--hint-stroke', `${next.hintStroke.toFixed(2)}px`);
       return next;
@@ -74,12 +74,12 @@ export function useNotebookFilm(rootRef: RefObject<HTMLElement>, reducedMotion: 
 
     const paint = () => {
       layout ??= applyLayout();
-      const { doodleX, doodleY, doodleScale } = layout;
+      const { centerWorldX, centerWorldY, doodleScale } = layout;
       const position = progress * LAST_STAGE;
 
       const [anchorX, anchorY] = anchorAt(position);
-      const x = (doodleX - anchorX * doodleScale).toFixed(1);
-      const y = (doodleY - anchorY * doodleScale).toFixed(1);
+      const x = (centerWorldX - anchorX * doodleScale).toFixed(1);
+      const y = (centerWorldY - anchorY * doodleScale).toFixed(1);
       doodle.setAttribute('transform', `translate(${x} ${y}) scale(${doodleScale.toFixed(4)})`);
 
       paths.forEach((path, slot) => {
@@ -104,10 +104,10 @@ export function useNotebookFilm(rootRef: RefObject<HTMLElement>, reducedMotion: 
     const handleScroll = () => {
       if (window.scrollY === heldY) return;
       heldY = null;
-      const scrollRestored =
+      const looksRestored =
         awaitingScrollRestore && target === 0 && window.scrollY > window.innerHeight;
       target = scrollProgress();
-      if (scrollRestored) {
+      if (looksRestored) {
         progress = target;
         dirty = true;
       }
@@ -115,12 +115,12 @@ export function useNotebookFilm(rootRef: RefObject<HTMLElement>, reducedMotion: 
 
     let trackHeight = document.documentElement.scrollHeight;
     const handleResize = () => {
-      const lastStageHeight = stageBox.height;
-      const lastTrackHeight = trackHeight;
+      const previousStageHeight = stageBox.height;
+      const previousTrackHeight = trackHeight;
       stageBox = root.getBoundingClientRect();
       trackHeight = document.documentElement.scrollHeight;
-      redoLayout();
-      if (target > 0 && stageBox.height !== lastStageHeight && trackHeight !== lastTrackHeight) {
+      invalidateLayout();
+      if (target > 0 && stageBox.height !== previousStageHeight && trackHeight !== previousTrackHeight) {
         window.scrollTo(0, target * scrollRange());
         heldY = window.scrollY;
       }
@@ -175,7 +175,7 @@ export function useNotebookFilm(rootRef: RefObject<HTMLElement>, reducedMotion: 
     window.addEventListener('resize', handleResize);
     if (document.readyState === 'complete') handleLoad();
     else window.addEventListener('load', handleLoad);
-    document.fonts.ready.then(redoLayout);
+    document.fonts.ready.then(invalidateLayout);
     hint.style.setProperty('--hint-nudge', `${HINT_NUDGE_PX}px`);
     loop();
 
