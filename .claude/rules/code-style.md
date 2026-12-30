@@ -36,6 +36,6 @@ paths:
 
 - Pure functions, early returns, no deep nesting. 2-space indent, semicolons always, single quotes in code / double in JSX.
 - Try/catch async operations meaningfully; `finally` for cleanup; no silent swallowing. There is currently exactly one promise in `src/` — `document.fonts.ready` in the engine — and it is spec'd never to reject, so it deliberately has no `.catch`. Don't add an empty one; that would be the silent swallowing this rule forbids.
-- The engine's rAF loop must clean up on unmount — cancel the frame, remove listeners, clear the timers. Never leak a loop or a `resize` handler. React never gets the cleanup of an effect that throws, so do anything that can throw before the first observer, timer or listener.
+- The engine's rAF loop must clean up on unmount — cancel the frame, remove listeners, clear the timers. Never leak a loop or a `resize` handler. React never gets the cleanup of an effect that throws, so finish all other setup before the first observer, timer or listener. Only the loop's first run comes after them, and it catches its own paint errors.
 - No dead code, unused imports, unused exports, or speculative abstractions.
 - No `console.log`. There is no operational logging surface here — the site is a static frontend.
