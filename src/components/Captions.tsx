@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import type { CSSProperties, FC } from 'react';
 
 import { ScribbleLink } from './ScribbleLink';
 
@@ -22,7 +22,7 @@ const contactStyle: CSSProperties = {
   gap: `max(2px, var(--tap-size) - ${CONTACT_LINE_HEIGHT}em)`,
 };
 
-export const Captions = () => (
+export const Captions: FC = () => (
   <>
     <div data-ann={0}>
       <h1>{OPENING_LINE}</h1>

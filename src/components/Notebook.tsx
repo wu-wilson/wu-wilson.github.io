@@ -1,3 +1,5 @@
+import type { FC } from 'react';
+
 import { Captions } from './Captions';
 import { DoodleStage } from './DoodleStage';
 import { ScribbleLink } from './ScribbleLink';
@@ -7,7 +9,7 @@ import { useNotebookFilm } from '../hooks/useNotebookFilm';
 
 import { RESUME } from '../constants/content';
 
-export const Notebook = () => {
+export const Notebook: FC = () => {
   const stageRef = useNotebookFilm();
 
   return (
