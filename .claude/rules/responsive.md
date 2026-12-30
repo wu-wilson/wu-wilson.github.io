@@ -1,60 +1,66 @@
 ---
 paths:
+  - "index.html"
   - "src/**/*.ts"
   - "src/**/*.tsx"
   - "src/**/*.css"
 ---
 
-# Responsive Design
+# Responsive layout
 
-One implementation, made responsive by the engine's layout math — not by media queries or separate component trees. `layoutStage` works out the layout from the **stage's own measured box**, and the engine redoes it whenever the stage or its text changes size, so it adapts continuously as the surface changes.
+These are the reasons behind `lib/layout.ts`, and behind the parts of the engine and `index.css` that deal with size.
 
-**Measure the stage, never `window.innerWidth`/`innerHeight`.** The two diverge while mobile browser chrome animates — the window reports the visual viewport, the fixed stage keeps its own size — so window-derived layout paints the drawing into a surface it was not measured for, mis-sizing it and detaching it from the captions. A `ResizeObserver` on the stage re-measures it and has the next paint redo the layout; `resize` is the fallback. It watches the captions and hint too, since text-only zoom resizes them without touching the stage. It would also catch a font that arrives late, but in Chromium and WebKit the new text would spend a frame in the old layout, so `document.fonts.ready` redoes the layout as well.
+## Measuring
 
-## The layout system (`lib/layout.ts`)
+- **The layout math uses the stage's own box, never `window.innerHeight` or `vh`.** While a phone's browser bars move, the window and the stage are different heights, so a drawing sized from the window comes out wrong and drifts away from its caption. The stage is `position: fixed` with `inset: 0`, so its box follows the bars.
+- **The `ResizeObserver` is what triggers a new layout.** The `resize` event is only the fallback, because it doesn't reliably fire when the stage's own box moves. Nothing else measures the stage again, so a missed resize wouldn't fix itself on the next paint.
+- It watches the captions and the scroll cue too, because text-only zoom resizes them and not the stage.
+- `document.fonts.ready` also asks for a new layout, or Chromium and WebKit would show a late font in the old layout for a frame. It never rejects, so it doesn't need a `.catch`.
+- Place a caption for a layout before measuring it, because the column's width decides its height.
+- `pxPerUnit` has to match the scale the browser gives the SVG, which works because the SVG fills the stage and uses `slice`.
 
-- **Two screen bands per stage** — drawing on top, caption below — so the caption top sits at the same height for every stage. The drawing's interpolated anchor is pinned to the drawing band's centre via the `data-zoom` group transform.
-- `pxPerUnit = max(width / WORLD_WIDTH, height / WORLD_HEIGHT)` is the SVG slice scale, the same one the browser applies because the SVG fills the stage; `doodleScale = size / (500 · pxPerUnit)` the group scale.
-- **Caption band height** `captionBand` is the measured tallest caption `offsetHeight` (min 60). It fixes the drawing band at one height for every stage — but the **scroll hint sits `HINT_GAP_PX` under stage 0's own caption**, because `HINT_FADE` retires the hint before any other caption appears. Reserving the tallest caption's height for it would push it to the floor for no reason.
-- The hint's bottom clamp subtracts its measured height, `HINT_MARGIN_PX` **and `HINT_NUDGE_PX`**. The arrow's bob is a `transform`, so it never reaches layout; anything positioning the hint has to account for that travel by hand.
-- **Drawing size** `size = max(0, min(0.65·min(width, height), 500, height − 2·STAGE_MARGIN_PX − CAPTION_GAP_PX − captionBand))` — a **500px hard cap** keeps the doodle from ballooning on desktop/ultrawide, and the `height − …` term shrinks it to fit shorter stages. The caption always wins: on a stage too short for both (a page zoomed to 200% on a phone), the drawing shrinks as far as it must, to nothing and without the `CAPTION_GAP_PX` if need be, so the caption keeps its room. That holds down to a stage of about 200px tall (narrow stages need the most), including WCAG's 320×256 reflow size; shorter than that (400% zoom on a short laptop screen), the tallest caption still runs past the stage.
-- **Phone landscape** (`height < 480 && width > height`, and the tallest caption fits the side column, measured at that width; a zoomed-in page whose column is too narrow falls back to the stacked layout): the drawing centres at 30% of width and the captions move to a right column (`left: 56%`, `width: 40vw`, vertically centred) that ends short of a right-hand notch's safe area; the drawing is sized `size = min(0.78·height, 0.42·width)` instead, with no caption band to subtract, and the scroll hint pins to the bottom, above the home indicator's inset. The hook writes the CSS for both: `placeCaptions` sets the side column and `applyLayout` pins the hint.
+## Layout
 
-## Caption type scale
+- **Stacked** puts the drawing above the caption, with the doodle's anchor in the centre of the drawing's space. The caption's space fits the tallest caption, so every caption starts at the same height.
+- **The caption always wins.** On a short stage the drawing shrinks, to nothing if it has to, and the gap goes with it. From 320px wide, every caption fits down to about 200px tall. On anything shorter, the tallest one runs past the stage.
+- **Phone landscape** puts the captions in a column beside the drawing, but only if the tallest one fits. A zoomed-in page goes back to stacked. The column stops short of a notch on the right, and the scroll cue sits above the home indicator.
+- **The scroll cue** sits right under the first caption when stacked, not under the space for the tallest one, because it's gone before any other caption shows. Its bob is a `transform`, which layout never sees, so its lowest position leaves room for `HINT_NUDGE_PX`.
+- `DOODLE_MAX_PX` keeps the drawing from getting huge on desktop and ultrawide. `DOODLE_WORLD_SIZE` is the same number by coincidence, so change them separately.
+- **Caption size depends on the height as well as the width.** With `vw` alone, text would grow when a phone turns sideways. The `vh` term keeps it at about 15px either way up. Size any other fluid text the same way.
 
-The caption scale (values in the `design-tokens` skill) is **height-aware on purpose**. A width-only `vw` scale would inflate captions from 15px to ~18.6px when a phone rotates — same physical screen, bigger text — so a `vh` term pins every phone, in either orientation, to the 15px floor. Larger screens sit at or near the 24px cap: on most desktops and ultrawides both terms clear it, a short laptop window lands just under it on the `vh` term (23px at 1366×657), and a portrait tablet follows `vw`. Any future fluid type on this site should be sized the same way; don't use a bare `vw` scale.
+## The scroll track
+
+- `body` is the track, and a longer one makes a slower story. Its height is in `index.css`, not in React, because a browser can restore the scroll before React renders. If the page is still short, the visitor lands back at the start. The fallback page turns the height off, so it doesn't scroll for nothing.
+- How far the page scrolls does depend on the window, not the stage, so `scrollRange()` keeps `window.innerHeight`.
+- **A resize can move the story,** because the track is in `vh` and the browser keeps the scroll in px. When the stage's height and the track's length both change, like going fullscreen or turning a phone, `handleResize` scrolls back to the same place. `heldY` keeps the exact place until the visitor scrolls, because browsers round `scrollY` and a slow drag of the window's edge would add that up.
+- **If only one of them changes, don't scroll.** A phone's browser bars change the stage but not `vh`, and in some WebKit versions a `scrollTo` would stop a scroll in progress. The track changes on its own when WebKit starts the engine before the CSS has loaded, and scrolling then could undo a restored scroll.
+- The page only ever scrolls down, so `html` clips anything that sticks out sideways.
 
 ## The resume link
 
-The one persistent fixture. It sits in the **top-right in every orientation**, with no breakpoint, and stays pinned because it's absolutely positioned in the fixed stage. It renders last in `Notebook`: anything after it could cover it and take its clicks. In `.resume-link` (`index.css`):
-
-- Insets are fluid and safe-area-aware — `top: max(clamp(14px, 2.2vh, 28px), env(safe-area-inset-top))`, `right` likewise on `2.2vw`/`40px` — so the link breathes on ultrawide (40px in) and tucks in on a phone (16px in). Its type scale is in the `design-tokens` skill.
-- The `env(...)` terms matter: `viewport-fit=cover` makes notch and rounded-corner insets real, and they land on the left/right edges in landscape.
-- **The box stays shrink-wrapped to the word, so nothing in flow inside it may be percentage-sized.** With no `width` on an absolutely positioned box the width is shrink-to-fit, which makes an in-flow percentage child a cyclic percentage that each engine resolves its own way — Safari once stretched the whole link to the 300px default replaced width. The hand-drawn underline (the shared `.scribble` rule every `ScribbleLink` uses) is therefore positioned rather than in flow (`left: 0; bottom: 0; width: 100%`), with `.resume-link`'s `padding-bottom: 0.5em` reserving its band, keeping it out of the shrink-to-fit pass. Keep its `width: 100%`: an absolutely positioned SVG ignores `right` and takes its width from the viewBox ratio. Keep any future decoration out of flow the same way.
-- **What keeps it clear is the caption type scale above, not a breakpoint.** In the landscape branch the caption column is vertically centred on the right, so its height — driven by font size — is what decides whether it reaches the corner. At 15px, current phones in landscape clear it by at least 58px full-screen. If you ever raise the caption size, re-measure this before assuming it still fits.
+- It comes last in `Notebook`, or something after it could cover it and take its clicks.
+- `viewport-fit=cover` in `index.html` lets the page run under a notch, so the link's insets need their `env()` terms. In landscape, the notch is on the left or right.
+- **Nothing in its normal flow can have a percentage width.** Its box shrinks to fit the word, and browsers don't agree on what a percentage of that is. Safari once stretched it to 300px. So the underline is positioned instead, in the space `padding-bottom` leaves. Keep `width: 100%` on `.scribble`, because a positioned SVG ignores `right` and takes its width from its `viewBox`.
+- **In phone landscape, only the size of the caption text keeps captions off it.** Measure again before you make captions bigger, with the work history and the contact links, the two tallest. Include short, narrow windows, where the column is narrower and the text wraps taller.
+- Phones from 667px wide clear it by at least 55px, or 27px with the browser's bars showing. That drops to about 1px in a window 225px tall, or on a first iPhone SE (568px wide) with its bars showing.
+- It's smaller than the captions, except in windows under about 486px tall and over 1300px wide.
 
 ## Tap areas
 
-Every link takes taps over at least 44×44px, the `--tap-size` in `index.css`. Parrot's design skill asks for that size, and it matches WCAG 2.5.5, [Target Size (Enhanced)](https://www.w3.org/WAI/WCAG22/Understanding/target-size-enhanced.html). `a::after` reaches past the link to make up the difference, so nothing looks different, and it's out of flow, so it can't stretch the resume link. The engine clips captions 0.75em outside their box to leave room for it.
+Every link takes taps over at least `--tap-size`. `a::after` makes up the difference out of flow, so nothing looks different and the resume link's box doesn't stretch.
 
-Stacked links have to sit at least `--tap-size` apart, as the contact links do, or each one takes over part of the one above. The contact links use a gap for this, because line height would also add space above the first link and below the last. That makes the caption at least 192px tall on a 390px phone instead of 173px, and the tallest one on every phone, which moves all the scenes in portrait. `.fallback` can use line height, because nothing there depends on its height.
+- The engine clips captions a little outside their box, or it would cut off tap areas and focus rings.
+- Stacked links have to be at least `--tap-size` apart, or each one takes over part of the one above. The contact links use `gap` for that, and the fallback page uses `line-height`.
+- Links in captions don't wrap, because one underline and one tap area have to cover the whole link.
 
-## Targets
+## Sizes to check
 
-Verify all four render cleanly in Chromium: **mobile portrait** (390×844), **phone landscape** (844×390 — the side-by-side layout), **desktop** (1440×900), and **ultrawide** (3440×1440 — the 500px cap holds). Then check desktop in Firefox, and mobile and desktop in WebKit. No layout should need a CSS breakpoint. Also check a short phone window (390×400), the reflow size 320×256, and a zoomed page — 195×375 (a phone at 200%) and 455×217 (a laptop at 300%) — where no caption may clip.
+Besides phone (390×844), desktop (1440×900) and ultrawide (3440×1440), check these. No caption can be cut off in any of them.
 
-When checking a persistent fixture, test it against the **two tallest captions** (stage 4, the work history, and stage 6, the contact links) at each size — which one collides first depends on how each wraps — and include very short landscape windows, where width matters as much as height: the caption column is `40vw`, so a narrower window wraps them taller. Current phones in landscape clear by 28px or more even with their browser bars showing. From 700px wide, no line of text comes closer than about 10px at 243px tall, or 1px at 225px. A first-generation iPhone SE's 568px with its toolbars just touches.
-
-## Viewport & safe areas
-
-- `index.html` sets `viewport-fit=cover`; the paper stage fills notch/home-indicator insets.
-- The engine's `scrollRange()` (`scrollHeight − innerHeight`) keeps `window.innerHeight` — how far the page scrolls is a document question, not a stage one. It is the one thing the window is still the right source for; layout is not.
-- The scroll track is sized in `vh` while the browser keeps `scrollY` in px, so a resize can move the story. When the stage's height and the track's length both change (going fullscreen, docking devtools at the bottom, rotating a phone), `handleResize` scrolls to the same progress so the visitor keeps their place. `heldY`, the `scrollY` it lands on, keeps that progress until they scroll, rather than reading it back from `scrollY`: browsers round it, and over a slow drag of the window's edge the rounding adds up.
-- If only one of the two changes, `handleResize` must not scroll. A phone's browser bars change the stage's height but not `vh`, and in some WebKit versions a `scrollTo` would stop a scroll in progress. The track's length changes alone when WebKit starts the engine before `index.css` has loaded, and scrolling then could undo the position a reload restores. The same goes for a visitor at the very top (`target` is 0): there's no place to keep, and the browser may have just restored a scroll the engine hasn't read yet.
-- The stage is `position: fixed; inset: 0`, so its box tracks browser chrome as it shows/hides and the drawing follows. Do not swap the layout math to a fixed `vh` or to `window.inner*`.
-- `html { overflow-x: clip }` — the site only ever scrolls vertically; never allow horizontal overflow.
-
-## States
-
-- Every surface has designed content — no blank frames. There are no images to fail, no empty states: the whole page is generated SVG plus captions, always present.
-- Captions start fully clipped (`clip-path: inset(0 100% 0 0)`) so nothing flashes before the first paint; the engine wipes each in as its stage arrives. The hint starts at `opacity: 0` for the same reason.
+| Size | What it is |
+| --- | --- |
+| 844×390 | phone landscape, side by side |
+| 390×400 | a short phone window |
+| 320×256 | WCAG's reflow size |
+| 195×375 | a phone zoomed to 200% |
+| 455×217 | a laptop zoomed to 300% |
