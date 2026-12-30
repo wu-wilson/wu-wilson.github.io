@@ -23,8 +23,8 @@ These are the reasons behind `lib/layout.ts`, and behind the parts of the engine
 
 - **Stacked** puts the drawing above the caption, with the doodle's anchor in the centre of the drawing's space. The caption's space fits the tallest caption, so every caption starts at the same height.
 - **The caption always wins.** On a short stage the drawing shrinks, to nothing if it has to, and the gap goes with it. From 320px wide, every caption fits down to about 200px tall. On anything shorter, the tallest one runs past the stage.
-- **Phone landscape** puts the captions in a column beside the drawing, but only if the tallest one fits. A zoomed-in page goes back to stacked. The column stops short of a notch on the right, and the scroll cue sits above the home indicator.
-- **The scroll cue** sits right under the first caption when stacked, not under the space for the tallest one, because it's gone before any other caption shows. Its bob is a `transform`, which layout never sees, so its lowest position leaves room for `HINT_NUDGE_PX`.
+- **Phone landscape** puts the captions in a column beside the drawing, but only if the tallest one fits. A zoomed-in page goes back to stacked. The column stops short of a notch on the right, and the scroll cue sits above the home indicator. The CSS for both is in the hook, in `placeCaptions` and `applyLayout`.
+- **The scroll cue** sits `HINT_GAP_PX` under the first caption when stacked, not under the space for the tallest one, because it's gone before any other caption shows. Its bob is a `transform`, which layout never sees, so its lowest position leaves room for `HINT_NUDGE_PX` on top of `HINT_MARGIN_PX`.
 - `DOODLE_MAX_PX` keeps the drawing from getting huge on desktop and ultrawide. `DOODLE_WORLD_SIZE` is the same number by coincidence, so change them separately.
 - **Caption size depends on the height as well as the width.** With `vw` alone, text would grow when a phone turns sideways. The `vh` term keeps it at about 15px either way up. Size any other fluid text the same way.
 
@@ -34,6 +34,7 @@ These are the reasons behind `lib/layout.ts`, and behind the parts of the engine
 - How far the page scrolls does depend on the window, not the stage, so `scrollRange()` keeps `window.innerHeight`.
 - **A resize can move the story,** because the track is in `vh` and the browser keeps the scroll in px. When the stage's height and the track's length both change, like going fullscreen or turning a phone, `handleResize` scrolls back to the same place. `heldY` keeps the exact place until the visitor scrolls, because browsers round `scrollY` and a slow drag of the window's edge would add that up.
 - **If only one of them changes, don't scroll.** A phone's browser bars change the stage but not `vh`, and in some WebKit versions a `scrollTo` would stop a scroll in progress. The track changes on its own when WebKit starts the engine before the CSS has loaded, and scrolling then could undo a restored scroll.
+- **At the very top, don't scroll either.** There's no place to keep, and the browser may have just restored a scroll that the engine hasn't read yet.
 - The page only ever scrolls down, so `html` clips anything that sticks out sideways.
 
 ## The resume link
@@ -47,10 +48,11 @@ These are the reasons behind `lib/layout.ts`, and behind the parts of the engine
 
 ## Tap areas
 
-Every link takes taps over at least `--tap-size`. `a::after` makes up the difference out of flow, so nothing looks different and the resume link's box doesn't stretch.
+Every link takes taps over at least `--tap-size`, 44px each way, which is what parrot's design skill and [WCAG 2.5.5](https://www.w3.org/WAI/WCAG22/Understanding/target-size-enhanced.html) ask for. `a::after` makes up the difference out of flow, so nothing looks different and the resume link's box doesn't stretch.
 
 - The engine clips captions a little outside their box, or it would cut off tap areas and focus rings.
-- Stacked links have to be at least `--tap-size` apart, or each one takes over part of the one above. The contact links use `gap` for that, and the fallback page uses `line-height`.
+- Stacked links have to be at least `--tap-size` apart, or each one takes over part of the one above.
+- The contact links use a `gap` for that. Line height would also add space above the first link and below the last, so on a 390px phone their caption would be 192px tall instead of 173px. It would be the tallest caption on every phone, and every scene would move up in portrait. The fallback page can use line height, because nothing there depends on it.
 - Links in captions don't wrap, because one underline and one tap area have to cover the whole link.
 
 ## Sizes to check

@@ -12,7 +12,7 @@ React 18, TypeScript, Vite and Tailwind 3, with no router, store or server. The 
 
 | Where | What's there |
 | --- | --- |
-| `src/components/` | the stage: one SVG for all the doodles, the captions, the scroll cue and the resume link |
+| `src/components/` | `ErrorBoundary`, and the stage inside it: one SVG for all the doodles, the captions, the scroll cue and the resume link |
 | `src/hooks/`, `src/lib/` | the engine, which places everything and redraws the SVG as you scroll |
 | `src/constants/` | the doodles in `stages.ts`, timing and layout numbers in `animations.ts`, and links and repeated copy in `content.ts` |
 | `src/index.css` | colours, the font and the rest of the styles |
@@ -20,7 +20,11 @@ React 18, TypeScript, Vite and Tailwind 3, with no router, store or server. The 
 
 One-off caption text is in `Captions.tsx`. The reasons behind the code are in `.claude/rules/`, and each file there loads with the code it covers.
 
-If the site can't run, visitors still get the opening line, the contact links and the resume. A `<noscript>` in `index.html` covers JavaScript being off, and `ErrorBoundary` covers an error in React or the engine. The page is still blank if the script doesn't load, or breaks while loading. `index.html` can't read `content.ts`, so change the opening line and links there by hand.
+If the site can't run, visitors still get the opening line, the contact links and the resume:
+
+- A `<noscript>` in `index.html` covers JavaScript being off. It can't read `content.ts`, so change the opening line and links there by hand.
+- `ErrorBoundary` covers an error while React renders, or in the engine's setup or paints.
+- Nothing covers a script that doesn't load, or an error while the modules load, so the page is blank. That's why every file but `main.tsx` calls browser APIs inside functions, never at the top of the module. `useReducedMotion` calls `matchMedia` twice on purpose, because `ErrorBoundary` couldn't catch an error from a shared constant.
 
 ## Commands
 
