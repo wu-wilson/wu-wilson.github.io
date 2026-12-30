@@ -58,7 +58,7 @@ export function useNotebookFilm(rootRef: RefObject<HTMLElement>, reducedMotion: 
 
     const applyLayout = (): Layout => {
       const next = layoutStage(stageBox, {
-        sideCaptions: isPhoneLandscape(stageBox) ? measureCaptions(true) : [],
+        sideCaptions: isPhoneLandscape(stageBox) ? measureCaptions(true) : null,
         stackedCaptions: measureCaptions(false),
         hint: hint.offsetHeight,
       });
@@ -123,8 +123,9 @@ export function useNotebookFilm(rootRef: RefObject<HTMLElement>, reducedMotion: 
       if (target > 0 && stageBox.height !== previousStageHeight && trackHeight !== previousTrackHeight) {
         window.scrollTo(0, target * scrollRange());
         heldY = window.scrollY;
+      } else {
+        handleScroll();
       }
-      handleScroll();
     };
 
     // The focus a browser restores when the window comes back

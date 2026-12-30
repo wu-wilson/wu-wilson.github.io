@@ -24,7 +24,7 @@ interface Size {
 
 interface TextHeights {
   stackedCaptions: number[];
-  sideCaptions: number[];
+  sideCaptions: number[] | null;
   hint: number;
 }
 
@@ -65,7 +65,7 @@ const doodleAboveCaptions = ({ width, height }: Size, captionBand: number): Dood
 };
 
 export const layoutStage = (stage: Size, text: TextHeights): Layout => {
-  const sideBySide = isPhoneLandscape(stage) && Math.max(...text.sideCaptions) <= stage.height;
+  const sideBySide = text.sideCaptions !== null && Math.max(...text.sideCaptions) <= stage.height;
   const captionBand = Math.max(CAPTION_MIN_PX, ...text.stackedCaptions);
   const { size, centerX, top } = sideBySide
     ? doodleBesideCaptions(stage)
