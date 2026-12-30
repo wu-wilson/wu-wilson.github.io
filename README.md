@@ -45,7 +45,7 @@ npm run dev
 
 The dev server runs at `http://localhost:5173`.
 
-> Requires Node.js 18, 20 or 22+.
+> Requires Node.js 26.
 
 ## ☁️ Deployment
 
