@@ -40,12 +40,13 @@ Each doodle in `constants/stages.ts` is a list of `NS` strokes, and each stroke 
 ## The loop
 
 - It only repaints for a scroll, a boil tick or a new layout. That's about 6 times a second at rest, and not at all under reduced motion.
+- **The hook returns a ref callback,** and React runs it when the stage goes on the page. An effect would often run after the browser has painted, so visitors could see a frame with no drawing. And in StrictMode, React 19 doesn't rerun effects after a hot reload, so your edits wouldn't show until you reloaded the page.
 - It starts at the page's current position, so a restart never replays the film. It restarts when the reduced motion setting changes, which `useReducedMotion` reads straight from the browser instead of keeping a copy in state.
 - **Restored scroll:** after a reload or a step back, the browser can put the scroll back once the engine is already running. WebKit can do it after `load`, and even later on iOS, where another process does the scrolling. It looks like any other scroll, so the engine guesses. Until `RESTORE_WAIT_MS` after `load`, one step from the very top to more than a screen down counts as a restore, because visitors rarely move that far at once. The engine jumps there, so the film doesn't replay. Everything else eases, even a restore of a screen or less, and keyboard focus ends the wait.
 - **When that wait ends, the timer calls `handleScroll` itself,** because the scroll event can come too late. A hidden tab holds it until the visitor comes back.
 - **Keyboard focus** in a caption scrolls to that caption, so focus never lands on a link that's still hidden. Mouse focus is ignored, and so is the focus a browser gives back when you return to the window, or they'd rewind the film.
 - **Crashes:** React doesn't see an error thrown in an animation frame, so the loop catches it, keeps it in `crash` and stops. The hook throws it again on the next render, so React logs it once, `ErrorBoundary` shows the contact links, and unmounting runs the cleanup. The last drawing doesn't stay up, because nobody could scroll to the links once the engine has stopped.
-- **Cleanup** has to undo everything the effect starts. React never gets the cleanup of an effect that throws, so finish all other setup before the first observer, timer or listener. Only the loop's first run comes after them, and it catches its own paint errors.
+- **Cleanup** has to undo everything the callback starts. React never gets the cleanup of a callback that throws, and calls it with `null` instead, so finish all other setup before the first observer, timer or listener. Only the loop's first run comes after them, and it catches its own paint errors.
 
 ## Markers
 

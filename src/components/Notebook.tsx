@@ -1,4 +1,4 @@
-import { useRef, type FC } from 'react';
+import type { FC } from 'react';
 
 import { Captions } from './Captions';
 import { DoodleStage } from './DoodleStage';
@@ -10,8 +10,7 @@ import { useNotebookFilm } from '../hooks/useNotebookFilm';
 import { RESUME } from '../constants/content';
 
 export const Notebook: FC = () => {
-  const stageRef = useRef<HTMLElement>(null);
-  useNotebookFilm(stageRef);
+  const stageRef = useNotebookFilm();
 
   return (
     <main
