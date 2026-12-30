@@ -1,4 +1,4 @@
-import { useEffect, type RefObject } from 'react';
+import { useEffect, useState, type RefObject } from 'react';
 
 import { clamp01 } from '../lib/doodle';
 import { anchorAt, LAST_STAGE, makeJitter, stageReveal, strokeAt } from '../lib/film';
@@ -13,16 +13,24 @@ import {
   SETTLE_DISTANCE,
 } from '../constants/animations';
 
+const findMarked = <T extends Element>(root: HTMLElement, marker: string): T[] => {
+  const found = Array.from(root.querySelectorAll<T>(`[${marker}]`));
+  if (found.length === 0) throw new Error(`Nothing on the stage has the ${marker} marker`);
+  return found;
+};
+
 export function useNotebookFilm(rootRef: RefObject<HTMLElement>, reducedMotion: boolean): void {
+  const [crash, setCrash] = useState<unknown>();
+  if (crash) throw crash;
+
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return;
 
-    const paths = Array.from(root.querySelectorAll<SVGPathElement>('[data-s]'));
-    const captions = Array.from(root.querySelectorAll<HTMLElement>('[data-ann]'));
-    const doodle = root.querySelector<SVGGElement>('[data-zoom]');
-    const hint = root.querySelector<HTMLElement>('[data-hint]');
-    if (!doodle || !hint) return;
+    const paths = findMarked<SVGPathElement>(root, 'data-s');
+    const captions = findMarked<HTMLElement>(root, 'data-ann');
+    const [doodle] = findMarked<SVGGElement>(root, 'data-zoom');
+    const [hint] = findMarked<HTMLElement>(root, 'data-hint');
 
     const scrollRange = () => document.documentElement.scrollHeight - window.innerHeight;
     const scrollProgress = () => {
@@ -154,14 +162,22 @@ export function useNotebookFilm(rootRef: RefObject<HTMLElement>, reducedMotion: 
     };
 
     const loop = () => {
+      if (progress !== target || dirty) {
+        progress += (target - progress) * (reducedMotion ? 1 : EASE);
+        if (Math.abs(target - progress) < SETTLE_DISTANCE) progress = target;
+        dirty = false;
+        try {
+          paint();
+        } catch (error) {
+          setCrash(error);
+          return;
+        }
+      }
       frame = requestAnimationFrame(loop);
-      if (progress === target && !dirty) return;
-      progress += (target - progress) * (reducedMotion ? 1 : EASE);
-      if (Math.abs(target - progress) < SETTLE_DISTANCE) progress = target;
-      dirty = false;
-      paint();
     };
 
+    document.fonts.ready.then(invalidateLayout);
+    hint.style.setProperty('--hint-nudge', `${HINT_NUDGE_PX}px`);
     const observer = new ResizeObserver(handleResize);
     [root, ...captions, hint].forEach((el) => observer.observe(el));
     const boil = reducedMotion
@@ -176,8 +192,6 @@ export function useNotebookFilm(rootRef: RefObject<HTMLElement>, reducedMotion: 
     window.addEventListener('resize', handleResize);
     if (document.readyState === 'complete') handleLoad();
     else window.addEventListener('load', handleLoad);
-    document.fonts.ready.then(invalidateLayout);
-    hint.style.setProperty('--hint-nudge', `${HINT_NUDGE_PX}px`);
     loop();
 
     return () => {
