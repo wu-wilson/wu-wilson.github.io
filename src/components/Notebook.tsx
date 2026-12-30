@@ -7,13 +7,9 @@ import { ScrollHint } from './ScrollHint';
 
 import { useNotebookFilm } from '../hooks/useNotebookFilm';
 
-interface NotebookProps {
-  reducedMotion: boolean;
-}
-
-export const Notebook: FC<NotebookProps> = ({ reducedMotion }) => {
+export const Notebook: FC = () => {
   const stageRef = useRef<HTMLElement>(null);
-  useNotebookFilm(stageRef, reducedMotion);
+  useNotebookFilm(stageRef);
 
   return (
     <main
