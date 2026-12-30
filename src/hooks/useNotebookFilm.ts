@@ -1,5 +1,7 @@
 import { useEffect, useState, type RefObject } from 'react';
 
+import { useReducedMotion } from './useReducedMotion';
+
 import { clamp01 } from '../lib/doodle';
 import { anchorAt, LAST_STAGE, makeJitter, stageReveal, strokeAt } from '../lib/film';
 import { isPhoneLandscape, layoutStage, type Layout } from '../lib/layout';
@@ -19,7 +21,8 @@ const findMarked = <T extends Element>(root: HTMLElement, marker: string): T[] =
   return found;
 };
 
-export function useNotebookFilm(rootRef: RefObject<HTMLElement>, reducedMotion: boolean): void {
+export function useNotebookFilm(rootRef: RefObject<HTMLElement>): void {
+  const reducedMotion = useReducedMotion();
   const [crash, setCrash] = useState<unknown>();
   if (crash) throw crash;
 

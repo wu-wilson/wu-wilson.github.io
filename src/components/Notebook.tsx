@@ -2,18 +2,16 @@ import { useRef, type FC } from 'react';
 
 import { Captions } from './Captions';
 import { DoodleStage } from './DoodleStage';
-import { ResumeLink } from './ResumeLink';
+import { ScribbleLink } from './ScribbleLink';
 import { ScrollHint } from './ScrollHint';
 
 import { useNotebookFilm } from '../hooks/useNotebookFilm';
 
-interface NotebookProps {
-  reducedMotion: boolean;
-}
+import { RESUME } from '../constants/content';
 
-export const Notebook: FC<NotebookProps> = ({ reducedMotion }) => {
+export const Notebook: FC = () => {
   const stageRef = useRef<HTMLElement>(null);
-  useNotebookFilm(stageRef, reducedMotion);
+  useNotebookFilm(stageRef);
 
   return (
     <main
@@ -24,7 +22,7 @@ export const Notebook: FC<NotebookProps> = ({ reducedMotion }) => {
       <DoodleStage />
       <Captions />
       <ScrollHint />
-      <ResumeLink />
+      <ScribbleLink className="resume-link" {...RESUME} />
     </main>
   );
 };

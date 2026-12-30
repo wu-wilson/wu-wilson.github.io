@@ -1,8 +1,8 @@
 import type { FC } from 'react';
 
-interface ScribbleLinkProps {
-  href: string;
-  label: string;
+import type { LabelledLink } from '../constants/content';
+
+interface ScribbleLinkProps extends LabelledLink {
   className?: string;
 }
 

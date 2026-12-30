@@ -30,22 +30,22 @@ export const Captions: FC = () => (
 
     <div data-ann={1}>
       <span>
-        i built <ScribbleLink href={PROJECTS.krawly.href} label={PROJECTS.krawly.label} />, a
-        crawler that maps any website and flags what's broken.
+        i built <ScribbleLink {...PROJECTS.krawly} />, a crawler that maps any website and flags
+        what's broken.
       </span>
     </div>
 
     <div data-ann={2}>
       <span>
-        then came <ScribbleLink href={PROJECTS.typurr.href} label={PROJECTS.typurr.label} />, a
-        typing test where you earn kibble to unlock cats.
+        then came <ScribbleLink {...PROJECTS.typurr} />, a typing test where you earn kibble to
+        unlock cats.
       </span>
     </div>
 
     <div data-ann={3}>
       <span>
-        and <ScribbleLink href={PROJECTS.parrot.href} label={PROJECTS.parrot.label} />, a claude
-        code plugin that repeats myself so i don't have to.
+        and <ScribbleLink {...PROJECTS.parrot} />, a claude code plugin that repeats myself so i
+        don't have to.
       </span>
     </div>
 
@@ -69,7 +69,7 @@ export const Captions: FC = () => (
         <span>if you want to build something together, let's talk.</span>
         <div style={contactStyle}>
           {CONTACT_LINKS.map((link) => (
-            <ScribbleLink key={link.href} href={link.href} label={link.label} />
+            <ScribbleLink key={link.href} {...link} />
           ))}
         </div>
       </div>
