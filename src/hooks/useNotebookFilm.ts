@@ -162,17 +162,18 @@ export function useNotebookFilm(rootRef: RefObject<HTMLElement>, reducedMotion: 
     };
 
     const loop = () => {
-      frame = requestAnimationFrame(loop);
-      if (progress === target && !dirty) return;
-      progress += (target - progress) * (reducedMotion ? 1 : EASE);
-      if (Math.abs(target - progress) < SETTLE_DISTANCE) progress = target;
-      dirty = false;
-      try {
-        paint();
-      } catch (error) {
-        cancelAnimationFrame(frame);
-        setCrash(error);
+      if (progress !== target || dirty) {
+        progress += (target - progress) * (reducedMotion ? 1 : EASE);
+        if (Math.abs(target - progress) < SETTLE_DISTANCE) progress = target;
+        dirty = false;
+        try {
+          paint();
+        } catch (error) {
+          setCrash(error);
+          return;
+        }
       }
+      frame = requestAnimationFrame(loop);
     };
 
     document.fonts.ready.then(invalidateLayout);
