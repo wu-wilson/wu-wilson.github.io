@@ -21,9 +21,9 @@ These are the reasons behind `lib/layout.ts`, and behind the parts of the engine
 
 ## Layout
 
-- **Stacked** puts the drawing above the caption, with the doodle's anchor in the centre of the drawing's space. The caption's space fits the tallest caption, so every caption starts at the same height.
+- **Stacked** puts the drawing above the caption, with the doodle's anchor in the centre of the drawing's space. The caption's space fits the tallest caption, so while there's a drawing, every caption starts at the same height.
 - **The caption always wins.** On a short stage the drawing shrinks, to nothing if it has to, and the gap goes with it. From 320px wide, every caption fits down to about 200px tall. On anything shorter, the tallest one runs past the stage.
-- **Phone landscape** puts the captions in a column beside the drawing, but only if the tallest one fits. A zoomed-in page goes back to stacked. The column stops short of a notch on the right, and the scroll cue sits above the home indicator. The CSS for both is in the hook, in `placeCaptions` and `applyLayout`.
+- **Phone landscape** puts the captions in a column beside the drawing, but only if the tallest one fits below the resume link. A zoomed-in page often goes back to stacked. The column stops short of a notch on the right, and the scroll cue sits above the home indicator. The CSS for both is in the hook, in `placeCaptions` and `applyLayout`.
 - **The scroll cue** sits `HINT_GAP_PX` under the first caption when stacked, not under the space for the tallest one, because it's gone before any other caption shows. Its bob is a `transform`, which layout never sees, so its lowest position leaves room for `HINT_NUDGE_PX` on top of `HINT_MARGIN_PX`.
 - `DOODLE_MAX_PX` keeps the drawing from getting huge on desktop and ultrawide. `DOODLE_WORLD_SIZE` is the same number by coincidence, so change them separately.
 - **Caption size depends on the height as well as the width.** With `vw` alone, text would grow when a phone turns sideways. The `vh` term keeps it at about 15px either way up. Size any other fluid text the same way.
@@ -42,8 +42,8 @@ These are the reasons behind `lib/layout.ts`, and behind the parts of the engine
 - It comes last in `Notebook`, or something after it could cover it and take its clicks.
 - `viewport-fit=cover` in `index.html` lets the page run under a notch, so the link's insets need their `env()` terms. In landscape, the notch is on the left or right.
 - **Nothing in its normal flow can have a percentage width.** Its box shrinks to fit the word, and browsers don't agree on what a percentage of that is. Safari once stretched it to 300px. So the underline is positioned instead, in the space `padding-bottom` leaves. Keep `width: 100%` on `.scribble`, because a positioned SVG ignores `right` and takes its width from its `viewBox`.
-- **In phone landscape, only the size of the caption text keeps captions off it.** Measure again before you make captions bigger, with the work history and the contact links, the two tallest. Include short, narrow windows, where the column is narrower and the text wraps taller.
-- Phones from 667px wide clear it by at least 55px, or 27px with the browser's bars showing. That drops to about 1px in a window 225px tall, or on a first iPhone SE (568px wide) with its bars showing.
+- **No caption starts above `RESUME_CLEARANCE_PX`,** which leaves about 1px under the link, unless it's too tall to fit the stage from there. Being cut off is worse than touching the link.
+- Measure that again before you move or resize the link or the captions. The tightest fit is the coffee caption, in windows about 340px wide and too short for a drawing.
 - It's smaller than the captions, except in windows under about 486px tall and over 1300px wide.
 
 ## Tap areas
@@ -57,12 +57,13 @@ Every link takes taps over at least `--tap-size`, 44px each way, which is what p
 
 ## Sizes to check
 
-Besides phone (390×844), desktop (1440×900) and ultrawide (3440×1440), check these. No caption can be cut off in any of them.
+Besides phone (390×844), desktop (1440×900) and ultrawide (3440×1440), check these. No caption can be cut off or touch the resume link in any of them.
 
 | Size | What it is |
 | --- | --- |
 | 844×390 | phone landscape, side by side |
+| 568×232 | a first iPhone SE in landscape, with its bars showing |
 | 390×400 | a short phone window |
 | 320×256 | WCAG's reflow size |
 | 195×375 | a phone zoomed to 200% |
-| 455×217 | a laptop zoomed to 300% |
+| 360×225 | a laptop zoomed to 400% |
