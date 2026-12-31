@@ -1,8 +1,8 @@
 import { arc, box, circle, collapse as C, ell, poly, seg } from '../lib/doodle';
 
-import type { PerStage, Point, Stage } from '../types/doodle';
+import type { Doodle, PerDoodle, Point } from '../types/doodle';
 
-const HAMMER_FIGURE: Stage = [
+const HAMMER_FIGURE: Doodle = [
   circle(766, 369, 65), ell(746, 353, 3.4, 5.6), ell(786, 353, 3.4, 5.6),
   poly([742, 386], [756, 396], [776, 396], [790, 386]), seg(730, 597, 802, 597),
   seg(747, 470, 678, 539), seg(785, 468, 872, 400), seg(742, 597, 708, 692), seg(790, 597, 824, 692),
@@ -10,7 +10,7 @@ const HAMMER_FIGURE: Stage = [
   seg(946, 392, 880, 328), seg(752, 433, 730, 597), seg(780, 433, 802, 597), C(800, 420), C(800, 420),
 ];
 
-const SPIDER_WEB: Stage = [
+const SPIDER_WEB: Doodle = [
   poly([828, 232], [870, 283], [930, 303], [925, 373], [959, 434], [915, 474], [900, 531], [829, 530], [766, 570]),
   seg(800, 400, 835, 192), seg(800, 400, 965, 277),
   poly([766, 570], [724, 517], [662, 497], [666, 433], [635, 378], [687, 329], [704, 258], [770, 263], [828, 232]),
@@ -25,7 +25,7 @@ const SPIDER_WEB: Stage = [
   C(800, 400), C(800, 400),
 ];
 
-const KEYBOARD_CAT: Stage = [
+const KEYBOARD_CAT: Doodle = [
   arc(800, 420, 120, 100, 127, 413), ell(752, 424, 8, 10), ell(848, 424, 8, 10),
   poly([780, 456], [790, 466], [800, 458], [810, 466], [820, 456]), seg(620, 500, 980, 500),
   box(720, 556, 160, 18), poly([660, 430], [738, 452], [662, 474]), poly([940, 430], [862, 452], [938, 474]),
@@ -35,7 +35,7 @@ const KEYBOARD_CAT: Stage = [
   poly([696, 370], [700, 288], [750, 329]), poly([851, 329], [900, 288], [904, 370]),
 ];
 
-const PERCHED_PARROT: Stage = [
+const PERCHED_PARROT: Doodle = [
   arc(774, 300, 62, 60, 197, 374), ell(756, 294, 5, 7), circle(756, 294, 15),
   poly([700, 337], [702, 348], [714, 356], [731, 352]), seg(652, 523, 948, 520),
   poly([870, 508], [820, 494], [780, 468], [764, 428], [776, 392], [808, 380], [842, 396], [864, 440], [870, 508]),
@@ -50,7 +50,7 @@ const PERCHED_PARROT: Stage = [
   poly([834, 315], [832, 334], [840, 356], [864, 390], [882, 432], [890, 476], [888, 520]),
 ];
 
-const BRIEFCASE_FIGURE: Stage = [
+const BRIEFCASE_FIGURE: Doodle = [
   circle(766, 369, 65), ell(746, 353, 3.4, 5.6), ell(786, 353, 3.4, 5.6),
   poly([742, 386], [756, 396], [776, 396], [790, 386]), seg(730, 597, 802, 597),
   poly([766, 466], [777, 512], [766, 552], [755, 512], [766, 466]), seg(747, 470, 678, 539),
@@ -60,7 +60,7 @@ const BRIEFCASE_FIGURE: Stage = [
   poly([766, 434], [776, 449], [766, 464], [756, 449], [766, 434]), seg(752, 433, 730, 597), seg(780, 433, 802, 597),
 ];
 
-const COFFEE_MUG: Stage = [
+const COFFEE_MUG: Doodle = [
   poly([690, 354], [706, 494], [738, 576], [800, 590], [862, 576], [894, 494], [910, 354]),
   ell(800, 354, 115, 26), ell(800, 356, 88, 17),
   poly([904, 406], [966, 414], [972, 454], [930, 494], [892, 492]),
@@ -71,13 +71,13 @@ const COFFEE_MUG: Stage = [
   C(800, 420), C(800, 420), C(800, 420), C(800, 420),
 ];
 
-const ENVELOPE: Stage = [
+const ENVELOPE: Doodle = [
   seg(624, 322, 976, 320), seg(976, 320, 978, 558), seg(978, 558, 626, 560), seg(626, 560, 624, 322),
   seg(624, 322, 800, 462), seg(800, 462, 976, 320), C(800, 440), C(800, 440), C(800, 440), C(800, 440),
   C(800, 440), C(800, 440), C(800, 440), C(800, 440), C(800, 440), C(800, 440), C(800, 440), C(800, 440),
 ];
 
-export const STAGES: PerStage<Stage> = [
+export const DOODLES: PerDoodle<Doodle> = [
   HAMMER_FIGURE,
   SPIDER_WEB,
   KEYBOARD_CAT,
@@ -87,11 +87,11 @@ export const STAGES: PerStage<Stage> = [
   ENVELOPE,
 ];
 
-export const ANCHORS: PerStage<Point> = [
+export const ANCHORS: PerDoodle<Point> = [
   [810, 498], [800, 400], [800, 440], [798, 454], [815, 498], [818, 424], [801, 414],
 ];
 
-export const FILLS: PerStage<number[]> = [[1, 2], [], [1, 2], [1], [1, 2, 5, 15], [2], []];
+export const FILLS: PerDoodle<number[]> = [[1, 2], [], [1, 2], [1], [1, 2, 5, 15], [2], []];
 
-export const WORK_STAGE = STAGES.indexOf(BRIEFCASE_FIGURE);
+export const WORK_DOODLE = DOODLES.indexOf(BRIEFCASE_FIGURE);
 export const TIE_SLOTS = [5, 15];

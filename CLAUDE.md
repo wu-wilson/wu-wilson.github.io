@@ -14,7 +14,7 @@ React 19, TypeScript, Vite and Tailwind 4, with no router, store or server. The 
 | --- | --- |
 | `src/components/` | `ErrorBoundary`, and the stage inside it: one SVG for all the doodles, the captions, the scroll cue and the resume link |
 | `src/hooks/`, `src/lib/` | the engine, which places everything and redraws the SVG as you scroll |
-| `src/constants/` | the doodles in `stages.ts`, timing and layout numbers in `animations.ts`, and links, the work history and repeated copy in `content.ts` |
+| `src/constants/` | the doodles in `doodles.ts`, timing and layout numbers in `animations.ts`, and links, the work history and repeated copy in `content.ts` |
 | `src/index.css` | colours, the font and the rest of the styles |
 | `public/` | `resume.pdf`, which you swap to update the resume, plus the font, the icons, the link preview image, `robots.txt`, `sitemap.xml` and `CNAME` |
 

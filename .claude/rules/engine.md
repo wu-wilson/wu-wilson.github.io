@@ -5,7 +5,7 @@ paths:
   - "src/components/Notebook.tsx"
   - "src/components/ScrollHint.tsx"
   - "src/constants/animations.ts"
-  - "src/constants/stages.ts"
+  - "src/constants/doodles.ts"
   - "src/hooks/*.ts"
   - "src/lib/*.ts"
   - "src/types/doodle.ts"
@@ -21,7 +21,7 @@ The engine turns the scroll position into a progress from 0 to 1, and works out 
 
 ## Doodles
 
-Each doodle in `constants/stages.ts` is a list of `NS` strokes, and each stroke is `NP` points in a `WORLD_WIDTH` by `WORLD_HEIGHT` world. `ANCHORS` has each doodle's visual centre, placed by hand, and `FILLS` the strokes it fills with ink.
+Each doodle in `constants/doodles.ts` is a list of `NS` strokes, and each stroke is `NP` points in a `WORLD_WIDTH` by `WORLD_HEIGHT` world. `ANCHORS` has each doodle's visual centre, placed by hand, and `FILLS` the strokes it fills with ink.
 
 - **A stroke's place in the list is its slot, and strokes morph slot for slot.** A slot is the same pen stroke for the whole film, whatever it draws: slot 5 is an arm in `HAMMER_FIGURE`, the tie in `BRIEFCASE_FIGURE` and steam in `COFFEE_MUG`. The build catches a missing stroke or doodle, but not two strokes in the wrong order.
 - **Look a fill up by slot and doodle, never by slot alone.** Slot 2 is an eye in the figures and the cat, but the surface of the coffee in `COFFEE_MUG`.
@@ -35,7 +35,7 @@ Each doodle in `constants/stages.ts` is a list of `NS` strokes, and each stroke 
 - **The tie** (`TIE_SLOTS`) is drawn with straight lines while `BRIEFCASE_FIGURE` is up, so its corners stay crisp. Everything else is smoothed into curves.
 - **Strokes fade** out as they leave to park and in as they arrive from being parked, so no dot is left on the page. A stroke that pinches to nothing on the way fades too, from `PINCH_SOLID_EXTENT` down to `PINCH_HIDDEN_EXTENT`.
 - **Fills fade** the same way, so ink never floods a stroke that's still changing shape.
-- **`stageReveal`** is how far a caption is open, and it switches the tie to sharp corners too. It's back to 0 half a stage away on either side, so two captions never show at once.
+- **`captionReveal`** is how far a caption is open, and it switches the tie to sharp corners too. It's back to 0 halfway to the doodle on either side, so two captions never show at once.
 
 ## The loop
 
