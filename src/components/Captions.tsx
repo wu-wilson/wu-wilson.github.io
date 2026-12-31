@@ -24,32 +24,32 @@ const contactStyle: CSSProperties = {
 
 export const Captions: FC = () => (
   <>
-    <div data-ann={0}>
+    <div data-ann>
       <h1>{OPENING_LINE}</h1>
     </div>
 
-    <div data-ann={1}>
+    <div data-ann>
       <span>
         i built <ScribbleLink {...PROJECTS.krawly} />, a crawler that maps any website and flags
         what's broken.
       </span>
     </div>
 
-    <div data-ann={2}>
+    <div data-ann>
       <span>
         then came <ScribbleLink {...PROJECTS.typurr} />, a typing test where you earn kibble to
         unlock cats.
       </span>
     </div>
 
-    <div data-ann={3}>
+    <div data-ann>
       <span>
         and <ScribbleLink {...PROJECTS.parrot} />, a claude code plugin that repeats myself so i
         don't have to.
       </span>
     </div>
 
-    <div data-ann={4}>
+    <div data-ann>
       <div style={stackStyle}>
         <span>when i'm not building those, i'm building at work.</span>
         {WORK_HISTORY.map((line) => (
@@ -60,11 +60,11 @@ export const Captions: FC = () => (
       </div>
     </div>
 
-    <div data-ann={5}>
+    <div data-ann>
       <span>most of it happens over a cup of coffee.</span>
     </div>
 
-    <div data-ann={6}>
+    <div data-ann>
       <div style={stackStyle}>
         <span>if you want to build something together, let's talk.</span>
         <div style={contactStyle}>

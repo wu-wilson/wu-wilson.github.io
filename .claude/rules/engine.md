@@ -60,7 +60,7 @@ The engine finds everything it animates by a `data-*` attribute inside the stage
 | `data-ann` | each caption | position, clip and `pointer-events` |
 | `data-hint` | the scroll cue | position, opacity, `--hint-stroke` and `--hint-nudge` |
 
-- Keep the strokes and the captions in order in the DOM. The engine goes by that, not by the number in the attribute.
+- Keep the strokes and the captions in order in the DOM, because the engine goes by that.
 - The scroll cue starts at `opacity: 0`, so it fades in at the top, and stays hidden if the engine starts further down.
 - Captions start clipped in `index.css`, but only as a safeguard. The engine clips them itself before the browser first shows the stage. If it ever started after that, like from an effect, they could all flash at once.
 - The scroll cue is still there once it has faded, on top of the contact links, so it takes no clicks. All of it is `aria-hidden`, or a screen reader would read "scroll" after those links.

@@ -17,7 +17,7 @@ export const DoodleStage: FC = () => (
   >
     <g data-zoom strokeWidth={STROKE_WIDTH}>
       {Array.from({ length: NS }, (_, i) => (
-        <path key={i} data-s={i} />
+        <path key={i} data-s />
       ))}
     </g>
   </svg>
