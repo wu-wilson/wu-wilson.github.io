@@ -31,5 +31,5 @@ paths:
 
 - `handle{Event}` for event handlers, `on{Event}` for callbacks passed in, `use{Name}` for hooks and `{Component}Props` for props.
 - Booleans are plain words, like `dirty` or `sideBySide`. Use `is`, `has` or `should` only when the word alone would be unclear.
-- Components have PascalCase files, and everything else is camelCase.
+- Components have PascalCase files, and everything else in `src/` is camelCase, except `react-types.ts` and `vite-env.d.ts`.
 - Module constants are `SCREAMING_SNAKE_CASE`, except style objects, like `hintStyle`.

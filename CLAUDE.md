@@ -14,17 +14,17 @@ React 19, TypeScript, Vite and Tailwind 4, with no router, store or server. The 
 | --- | --- |
 | `src/components/` | `ErrorBoundary`, and the stage inside it: one SVG for all the doodles, the captions, the scroll cue and the resume link |
 | `src/hooks/`, `src/lib/` | the engine, which places everything and redraws the SVG as you scroll |
-| `src/constants/` | the doodles in `stages.ts`, timing and layout numbers in `animations.ts`, and links and repeated copy in `content.ts` |
+| `src/constants/` | the doodles in `stages.ts`, timing and layout numbers in `animations.ts`, and links, the work history and repeated copy in `content.ts` |
 | `src/index.css` | colours, the font and the rest of the styles |
-| `public/` | `resume.pdf`, which you swap to update the resume, plus the font, the icons, the link preview image and `CNAME` |
+| `public/` | `resume.pdf`, which you swap to update the resume, plus the font, the icons, the link preview image, `robots.txt`, `sitemap.xml` and `CNAME` |
 
 One-off caption text is in `Captions.tsx`. The reasons behind the code are in `.claude/rules/`, and each file there loads with the code it covers.
 
 If the site can't run, visitors still get the opening line, the contact links and the resume:
 
-- A `<noscript>` in `index.html` covers JavaScript being off. It can't read `content.ts`, so change the opening line and links there by hand.
+- A `<noscript>` in `index.html` covers JavaScript being off. It can't read `content.ts`, so change the opening line and links there by hand. The opening line is also in `og:image:alt`, and drawn into `public/og.png`.
 - `ErrorBoundary` covers an error while React renders, or in the engine's setup or paints.
-- Nothing covers a script that doesn't load, or an error while the modules load, so the page is blank. That's why every file but `main.tsx` calls browser APIs inside functions, never at the top of the module. `useReducedMotion` calls `matchMedia` twice on purpose, because `ErrorBoundary` couldn't catch an error from a shared constant.
+- Nothing covers a script that doesn't load, or an error while the modules load, so the page is blank. That's why every file but `main.tsx` calls browser APIs inside functions, never at the top of the module. `useReducedMotion` calls `matchMedia` twice on purpose, because `ErrorBoundary` couldn't catch an error from a shared constant. If only the stylesheet doesn't load, the first scene shows, but visitors can't scroll or click a link.
 
 ## Commands
 
@@ -39,7 +39,7 @@ If the site can't run, visitors still get the opening line, the contact links an
 
 - **Every doodle has the same number of strokes and points,** so a morph only has to move each point to its place in the next one.
 - **React renders the page and the engine moves it.** The engine writes to the SVG and the styles directly, because putting every frame through React state would be slower and less exact.
-- **The engine works out the layout,** not CSS breakpoints, so one layout covers everything from a phone to an ultrawide.
+- **The engine works out the layout,** from a phone to an ultrawide, so there are no CSS breakpoints to keep in step with it.
 - **Reduced motion turns off the easing and the idle wobble, but not the drawing,** because the visitor's own scrolling is what moves it.
 
 ## Do NOT
