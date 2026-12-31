@@ -39,7 +39,7 @@ If the site can't run, visitors still get the opening line, the contact links an
 
 - **Every doodle has the same number of strokes and points,** so a morph only has to move each point to its place in the next one.
 - **React renders the page and the engine moves it.** The engine writes to the SVG and the styles directly, because putting every frame through React state would be slower and less exact.
-- **The engine works out the layout,** not CSS breakpoints, so one layout covers everything from a phone to an ultrawide.
+- **The engine works out the layout,** from a phone to an ultrawide, so there are no CSS breakpoints to keep in step with it.
 - **Reduced motion turns off the easing and the idle wobble, but not the drawing,** because the visitor's own scrolling is what moves it.
 
 ## Do NOT
