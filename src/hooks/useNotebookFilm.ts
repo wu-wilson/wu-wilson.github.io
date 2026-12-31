@@ -12,6 +12,7 @@ import {
   HINT_FADE,
   HINT_NUDGE_PX,
   RESTORE_WAIT_MS,
+  RESUME_CLEARANCE_PX,
   SETTLE_DISTANCE,
 } from '../constants/animations';
 
@@ -57,7 +58,9 @@ export function useNotebookFilm(): RefCallback<HTMLElement> {
       captions.forEach((caption) => {
         caption.style.left = sideBySide ? '56%' : '';
         caption.style.width = sideBySide ? 'min(40vw, calc(44vw - env(safe-area-inset-right)))' : '';
-        caption.style.transform = sideBySide ? 'translateY(-50%)' : '';
+        caption.style.transform = sideBySide
+          ? `translateY(max(-50%, ${RESUME_CLEARANCE_PX - stageBox.height / 2}px))`
+          : '';
       });
     };
 
@@ -73,8 +76,8 @@ export function useNotebookFilm(): RefCallback<HTMLElement> {
         hint: hint.offsetHeight,
       });
       placeCaptions(next.sideBySide);
-      captions.forEach((caption) => {
-        caption.style.top = next.sideBySide ? '50%' : `${Math.round(next.stackedCaptionTop)}px`;
+      captions.forEach((caption, stage) => {
+        caption.style.top = next.sideBySide ? '50%' : `${Math.round(next.stackedCaptionTops[stage])}px`;
       });
       hint.style.top = next.sideBySide ? 'auto' : `${Math.round(next.stackedHintTop)}px`;
       hint.style.bottom = next.sideBySide ? 'calc(12px + env(safe-area-inset-bottom))' : 'auto';

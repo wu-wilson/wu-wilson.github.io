@@ -22,6 +22,7 @@ export const STROKE_WIDTH = 2.6;
 export const DOODLE_WORLD_SIZE = 500;
 
 export const STAGE_MARGIN_PX = 22;
+export const RESUME_CLEARANCE_PX = 29;
 export const DOODLE_MAX_PX = 500;
 export const DOODLE_STAGE_SHARE = 0.65;
 export const CAPTION_GAP_PX = 36;

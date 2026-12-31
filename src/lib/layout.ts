@@ -8,6 +8,7 @@ import {
   HINT_MARGIN_PX,
   HINT_NUDGE_PX,
   PHONE_LANDSCAPE_MAX_HEIGHT,
+  RESUME_CLEARANCE_PX,
   SIDE_DOODLE_CENTER,
   SIDE_DOODLE_HEIGHT_SHARE,
   SIDE_DOODLE_WIDTH_SHARE,
@@ -39,7 +40,7 @@ export interface Layout {
   centerWorldX: number;
   centerWorldY: number;
   doodleScale: number;
-  stackedCaptionTop: number;
+  stackedCaptionTops: number[];
   stackedHintTop: number;
   hintStroke: number;
 }
@@ -65,15 +66,20 @@ const doodleAboveCaptions = ({ width, height }: Size, captionBand: number): Dood
 };
 
 export const layoutStage = (stage: Size, text: TextHeights): Layout => {
-  const sideBySide = text.sideCaptions !== null && Math.max(...text.sideCaptions) <= stage.height;
+  const sideBySide =
+    text.sideCaptions !== null &&
+    RESUME_CLEARANCE_PX + Math.max(...text.sideCaptions) <= stage.height;
   const captionBand = Math.max(CAPTION_MIN_PX, ...text.stackedCaptions);
   const { size, centerX, top } = sideBySide
     ? doodleBesideCaptions(stage)
     : doodleAboveCaptions(stage, captionBand);
 
   const pxPerUnit = Math.max(stage.width / WORLD_WIDTH, stage.height / WORLD_HEIGHT);
-  const stackedCaptionTop = top + size + gapBelow(size);
-  const [openingCaptionHeight] = text.stackedCaptions;
+  const captionBandTop = top + size + gapBelow(size);
+  const stackedCaptionTops = text.stackedCaptions.map((captionHeight) =>
+    Math.max(captionBandTop, Math.min(RESUME_CLEARANCE_PX, stage.height - captionHeight))
+  );
+  const openingCaptionBottom = stackedCaptionTops[0] + text.stackedCaptions[0];
   const lowestHintTop = stage.height - text.hint - HINT_NUDGE_PX - HINT_MARGIN_PX;
 
   return {
@@ -81,8 +87,8 @@ export const layoutStage = (stage: Size, text: TextHeights): Layout => {
     centerWorldX: WORLD_WIDTH / 2 + (centerX - stage.width / 2) / pxPerUnit,
     centerWorldY: WORLD_HEIGHT / 2 + (top + size / 2 - stage.height / 2) / pxPerUnit,
     doodleScale: size / (DOODLE_WORLD_SIZE * pxPerUnit),
-    stackedCaptionTop,
-    stackedHintTop: Math.min(stackedCaptionTop + openingCaptionHeight + HINT_GAP_PX, lowestHintTop),
+    stackedCaptionTops,
+    stackedHintTop: Math.min(openingCaptionBottom + HINT_GAP_PX, lowestHintTop),
     hintStroke: Math.max(1, (STROKE_WIDTH * size) / DOODLE_WORLD_SIZE),
   };
 };
