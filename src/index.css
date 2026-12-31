@@ -37,6 +37,18 @@
     height: 800vh;
   }
 
+  @media print {
+    html,
+    body {
+      height: 100%;
+    }
+
+    .graph-paper:not(.fallback) {
+      position: absolute !important;
+      contain: size;
+    }
+  }
+
   body:has(.fallback) {
     height: auto;
   }
