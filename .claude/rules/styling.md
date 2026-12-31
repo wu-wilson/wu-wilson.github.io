@@ -40,6 +40,8 @@ Tailwind only gives us its reset and the few utilities that `html` and `body` `@
 
 Inline `style` is for what the engine sets and for one-off layout in a component. Everything else goes in `index.css`, and anything with a media query or a pseudo-class has to.
 
+On paper, `index.css` overrides the stage's inline `fixed`, because WebKit would move a fixed stage off the page by however far you'd scrolled, and `contain: size` stops Chromium adding a blank page for a caption that runs past the end.
+
 ## Motion
 
 - **The engine does all the motion except the scroll cue's.** Its fade is a CSS transition, and its arrow bobs on a keyframe.
