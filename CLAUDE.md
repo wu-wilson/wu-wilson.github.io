@@ -22,7 +22,7 @@ One-off caption text is in `Captions.tsx`. The reasons behind the code are in `.
 
 If the site can't run, visitors still get the opening line, the contact links and the resume:
 
-- A `<noscript>` in `index.html` covers JavaScript being off. It can't read `content.ts`, so change the opening line and links there by hand.
+- A `<noscript>` in `index.html` covers JavaScript being off. It can't read `content.ts`, so change the opening line and links there by hand. The opening line is also in `og:image:alt`, and drawn into `public/og.png`.
 - `ErrorBoundary` covers an error while React renders, or in the engine's setup or paints.
 - Nothing covers a script that doesn't load, or an error while the modules load, so the page is blank. That's why every file but `main.tsx` calls browser APIs inside functions, never at the top of the module. `useReducedMotion` calls `matchMedia` twice on purpose, because `ErrorBoundary` couldn't catch an error from a shared constant.
 

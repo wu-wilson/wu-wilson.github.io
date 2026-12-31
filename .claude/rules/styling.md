@@ -12,7 +12,7 @@ Cream graph paper, ink lines, one handwriting font and one teal accent for links
 
 ## Colours
 
-- Colours are tokens in `index.css`, so never write a hex in a component or the engine. `theme-color` in `index.html` and the icons in `public/` have their own copies, so change those by hand.
+- Colours are tokens in `index.css`, so never write a hex in a component or the engine. `theme-color` in `index.html` and the icons and `og.png` in `public/` have their own copies, so change those by hand.
 - Colour tokens are space-separated RGB channels, so any of them can take an alpha, like `rgb(var(--link) / 0.18)`.
 - The drawing and the scroll cue use `currentColor` and never set a `color`, so a forced-colors theme recolours them with the text. The focus ring is an `outline`, because those themes drop a `box-shadow`. Keep its `outline-offset: 0`, because Chromium gives focused links 1px of its own.
 - There's one light theme, with no dark mode or toggle.
