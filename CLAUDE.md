@@ -24,7 +24,7 @@ If the site can't run, visitors still get the opening line, the contact links an
 
 - A `<noscript>` in `index.html` covers JavaScript being off. It can't read `content.ts`, so change the opening line and links there by hand. The opening line is also in `og:image:alt`, and drawn into `public/og.png`.
 - `ErrorBoundary` covers an error while React renders, or in the engine's setup or paints.
-- Nothing covers a script that doesn't load, or an error while the modules load, so the page is blank. That's why every file but `main.tsx` calls browser APIs inside functions, never at the top of the module. `useReducedMotion` calls `matchMedia` twice on purpose, because `ErrorBoundary` couldn't catch an error from a shared constant.
+- Nothing covers a script that doesn't load, or an error while the modules load, so the page is blank. That's why every file but `main.tsx` calls browser APIs inside functions, never at the top of the module. `useReducedMotion` calls `matchMedia` twice on purpose, because `ErrorBoundary` couldn't catch an error from a shared constant. If only the stylesheet doesn't load, the first scene shows, but visitors can't scroll or click a link.
 
 ## Commands
 
