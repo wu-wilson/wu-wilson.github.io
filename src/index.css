@@ -9,8 +9,6 @@
 
 @font-face {
   font-family: 'Gloria Hallelujah';
-  font-weight: 400;
-  font-style: normal;
   font-display: swap;
   src: url('/fonts/gloria-hallelujah.woff2') format('woff2');
 }
@@ -109,9 +107,6 @@
   }
 
   @keyframes hint-nudge {
-    from {
-      transform: translateY(0);
-    }
     to {
       transform: translateY(var(--hint-nudge));
     }
