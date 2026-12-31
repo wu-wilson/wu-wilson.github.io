@@ -3,7 +3,7 @@ import { useCallback, useState, type RefCallback } from 'react';
 import { useReducedMotion } from './useReducedMotion';
 
 import { clamp01 } from '../lib/doodle';
-import { anchorAt, LAST_STAGE, makeJitter, stageReveal, strokeAt } from '../lib/film';
+import { anchorAt, captionReveal, LAST_DOODLE, makeJitter, strokeAt } from '../lib/film';
 import { isPhoneLandscape, layoutStage, type Layout } from '../lib/layout';
 
 import {
@@ -32,7 +32,7 @@ export function useNotebookFilm(): RefCallback<HTMLElement> {
 
     const paths = findMarked<SVGPathElement>(root, 'data-s');
     const captions = findMarked<HTMLElement>(root, 'data-ann');
-    const [doodle] = findMarked<SVGGElement>(root, 'data-zoom');
+    const [drawing] = findMarked<SVGGElement>(root, 'data-zoom');
     const [hint] = findMarked<HTMLElement>(root, 'data-hint');
 
     const scrollRange = () => document.documentElement.scrollHeight - window.innerHeight;
@@ -76,8 +76,8 @@ export function useNotebookFilm(): RefCallback<HTMLElement> {
         hint: hint.offsetHeight,
       });
       placeCaptions(next.sideBySide);
-      captions.forEach((caption, stage) => {
-        caption.style.top = next.sideBySide ? '50%' : `${Math.round(next.stackedCaptionTops[stage])}px`;
+      captions.forEach((caption, doodle) => {
+        caption.style.top = next.sideBySide ? '50%' : `${Math.round(next.stackedCaptionTops[doodle])}px`;
       });
       hint.style.top = next.sideBySide ? 'auto' : `${Math.round(next.stackedHintTop)}px`;
       hint.style.bottom = next.sideBySide ? 'calc(12px + env(safe-area-inset-bottom))' : 'auto';
@@ -88,12 +88,12 @@ export function useNotebookFilm(): RefCallback<HTMLElement> {
     const paint = () => {
       layout ??= applyLayout();
       const { centerWorldX, centerWorldY, doodleScale } = layout;
-      const position = progress * LAST_STAGE;
+      const position = progress * LAST_DOODLE;
 
       const [anchorX, anchorY] = anchorAt(position);
       const x = (centerWorldX - anchorX * doodleScale).toFixed(1);
       const y = (centerWorldY - anchorY * doodleScale).toFixed(1);
-      doodle.setAttribute('transform', `translate(${x} ${y}) scale(${doodleScale.toFixed(4)})`);
+      drawing.setAttribute('transform', `translate(${x} ${y}) scale(${doodleScale.toFixed(4)})`);
 
       paths.forEach((path, slot) => {
         const { d, opacity, fill } = strokeAt(position, slot, jitter[slot]);
@@ -103,8 +103,8 @@ export function useNotebookFilm(): RefCallback<HTMLElement> {
         path.style.fillOpacity = fill.toFixed(3);
       });
 
-      captions.forEach((caption, stage) => {
-        const reveal = stageReveal(position, stage);
+      captions.forEach((caption, doodle) => {
+        const reveal = captionReveal(position, doodle);
         caption.style.clipPath = `inset(-0.75em ${((1 - reveal) * 100).toFixed(2)}% -0.75em 0)`;
         caption.style.pointerEvents = reveal > 0 ? 'auto' : 'none';
       });
@@ -151,10 +151,10 @@ export function useNotebookFilm(): RefCallback<HTMLElement> {
       const focusRestored = focused === focusBeforeBlur;
       focusBeforeBlur = null;
       if (focusRestored || !(focused instanceof Element) || !focused.matches(':focus-visible')) return;
-      const stage = captions.findIndex((caption) => caption.contains(focused));
-      if (stage < 0) return;
+      const doodle = captions.findIndex((caption) => caption.contains(focused));
+      if (doodle < 0) return;
       awaitingScrollRestore = false;
-      window.scrollTo(0, (scrollRange() * stage) / LAST_STAGE);
+      window.scrollTo(0, (scrollRange() * doodle) / LAST_DOODLE);
     };
 
     let restoreTimer: ReturnType<typeof setTimeout> | undefined;

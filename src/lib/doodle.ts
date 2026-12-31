@@ -1,7 +1,7 @@
-import type { Point, Stage, Stroke } from '../types/doodle';
+import type { Doodle, Point, Stroke } from '../types/doodle';
 
 export const NP = 12;
-export const NS: Stage['length'] = 18;
+export const NS: Doodle['length'] = 18;
 const PARKED_EXTENT = 6;
 
 export const seg = (x1: number, y1: number, x2: number, y2: number): Stroke =>
